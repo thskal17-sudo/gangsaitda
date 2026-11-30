@@ -32,6 +32,13 @@ export const OPERATOR = {
   email: "thskal17@gmail.com",
 };
 
+/**
+ * 카카오톡 채널 '강사잇다'(검색용 아이디 강사잇다) 1:1 채팅 주소. 누르면 채널 소개를 거치지 않고 바로 채팅방이 열린다.
+ * 화면 오른쪽 아래 '카톡 문의' 버튼(components/kakao-chat-button.tsx)과 사이트 맨 아래에 쓴다.
+ * 채널 관리자센터(center-pf.kakao.com) → 관리 → 상세 설정의 '채팅 URL'. 1:1 채팅이 '사용'이어야 열린다.
+ */
+export const KAKAO_CHAT_URL = "https://pf.kakao.com/_EEneX/chat";
+
 /** 서비스 이용약관(/terms)에 들어가는 값 */
 export const TERMS = {
   /** 시행일. 약관을 고치면 새 시행일로 바꾸고, 시행 7일 전(회원에게 불리한 변경은 30일 전)부터 사이트에 알린다. */
