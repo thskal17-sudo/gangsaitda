@@ -6,6 +6,7 @@ import "pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css";
 import "./globals.css";
 import BottomNav from "@/components/bottom-nav";
 import HeaderAuth from "@/components/header-auth";
+import KakaoChatButton from "@/components/kakao-chat-button";
 import PageViewTracker from "@/components/page-view-tracker";
 import SiteFooter from "@/components/site-footer";
 import TopNav from "@/components/top-nav";
@@ -89,6 +90,8 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
         </main>
 
         <BottomNav isMember={member !== null} />
+        {/* 오른쪽 아래 '카톡 문의' 버튼 (카카오톡 채널 1:1 채팅). 관리자·출강잇다 화면에는 안 나온다 */}
+        <KakaoChatButton />
         {/* 화면 열람 수 세기 (운영자 현황용, 누가 왔는지는 적지 않음) */}
         <PageViewTracker />
       </body>

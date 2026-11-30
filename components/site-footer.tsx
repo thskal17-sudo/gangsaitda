@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import type { MemberType } from "@/lib/auth-schema";
-import { OPERATOR } from "@/lib/site";
+import { KAKAO_CHAT_URL, OPERATOR } from "@/lib/site";
 
 /**
  * 사이트 맨 아래. 운영자 정보(lib/site.ts 의 OPERATOR)와, 회원에게만 내 화면·'회원 탈퇴' 링크를 보여준다.
@@ -11,7 +11,7 @@ export default function SiteFooter({ isMember, memberType }: { isMember: boolean
   const o = OPERATOR;
 
   return (
-    <footer className="mt-12 border-t border-line pt-5 text-[13px] leading-relaxed text-muted md:mt-16">
+    <footer className="mt-12 border-t border-line pt-5 pb-16 text-[13px] leading-relaxed text-muted md:mt-16 md:pb-20">
       <address className="flex flex-col gap-1 not-italic">
         <Line items={[o.name, `대표자: ${o.representative}`]} />
         <Line items={[o.address]} />
@@ -28,6 +28,12 @@ export default function SiteFooter({ isMember, memberType }: { isMember: boolean
               이메일:{" "}
               <a href={`mailto:${o.email}`} className="hover:text-ink hover:underline">
                 {o.email}
+              </a>
+            </>,
+            <>
+              문의:{" "}
+              <a href={KAKAO_CHAT_URL} target="_blank" rel="noopener noreferrer" className="hover:text-ink hover:underline">
+                카카오톡 채널 &lsquo;강사잇다&rsquo;
               </a>
             </>,
           ]}
