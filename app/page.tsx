@@ -8,6 +8,7 @@ import { daysBetween, formatKoreanDate, todayInSeoul } from "@/lib/date";
 import { homeCourses } from "@/lib/home-ads";
 import { getOpenJobTitles, getOpenJobs, getTodayDeadlineCount, type Job, type JobTitle } from "@/lib/jobs";
 import { getCurrentMember, getMemberType } from "@/lib/member";
+import { type NoticeSummary, getLatestNotice } from "@/lib/notices";
 import { countByRegion, parseRegionParam, regionGroupOfJob } from "@/lib/regions";
 import { type SavedJob, getMySavedJobs } from "@/lib/saved-jobs";
 import { INSTRUCTOR_COUNT_LABEL } from "@/lib/site";
@@ -25,11 +26,12 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
 
   // 공고 탭과 같은 규칙: 회원은 기관·지역·마감일까지, 비회원은 제목만 받는다.
   const member = await getCurrentMember();
-  const [openJobs, todayDeadlineCount, memberType, courses] = await Promise.all([
+  const [openJobs, todayDeadlineCount, memberType, courses, latestNotice] = await Promise.all([
     member ? getOpenJobs(today) : getOpenJobTitles(today),
     getTodayDeadlineCount(today),
     getMemberType(),
     homeCourses(today),
+    getLatestNotice(),
   ]);
   const params = await searchParams;
   // 지역 탭 (?region=부산): 표만 그 권역으로 줄인다. 위쪽 숫자(지원가능한 공고 N건)는 전체 기준.
@@ -93,6 +95,9 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
           {!member && <ButtonLink href="/signup">무료 회원가입</ButtonLink>}
         </div>
       </section>
+
+      {/* ①-0 가장 최근 공지 한 줄 (공지가 있을 때만). 휴대폰에서 공지사항으로 들어가는 길 */}
+      {latestNotice && <LatestNoticeLine notice={latestNotice} />}
 
       {/* ①-1 관심 공고 마감 임박 (강사 회원, 해당 공고가 있을 때만) */}
       {urgentSaved.length > 0 && <SavedDeadlineBox jobs={urgentSaved} today={today} />}
@@ -479,5 +484,20 @@ function LockIcon() {
       <rect x="4" y="10.5" width="16" height="10.5" rx="2.5" />
       <path d="M8 10.5V7.5a4 4 0 0 1 8 0v3" />
     </svg>
+  );
+}
+
+/** 홈 · 가장 최근 공지 한 줄. 누르면 그 공지, 오른쪽 '전체'는 공지사항 목록. */
+function LatestNoticeLine({ notice }: { notice: NoticeSummary }) {
+  return (
+    <div className="mt-5 flex items-center gap-2 rounded-card bg-bg py-1 pr-2 pl-4 md:mt-8 md:pl-5">
+      <span className="shrink-0 rounded-badge bg-brand/10 px-2 py-0.5 text-[12px] font-bold text-brand">공지</span>
+      <Link href={`/notices/${notice.id}`} className="min-w-0 flex-1 truncate py-2.5 text-[14px] font-medium text-ink hover:underline md:text-[15px]">
+        {notice.title}
+      </Link>
+      <Link href="/notices" className="shrink-0 px-2 py-2.5 text-[13px] font-semibold text-muted hover:text-ink">
+        전체
+      </Link>
+    </div>
   );
 }

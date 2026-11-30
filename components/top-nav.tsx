@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useFormStatus } from "react-dom";
-import { LOGOUT_TAB, SIGNUP_TAB, TABS, isTabActive } from "@/components/nav-tabs";
+import { LOGOUT_TAB, PC_ONLY_TABS, SIGNUP_TAB, TABS, isTabActive } from "@/components/nav-tabs";
 import { logout } from "@/lib/auth-actions";
 
 /** PC 화면(가로 768px 이상)의 위쪽 메뉴. 휴대폰에서는 숨기고 하단 탭을 쓴다. */
@@ -13,7 +13,7 @@ export default function TopNav({ isMember }: { isMember: boolean }) {
   return (
     <nav aria-label="주요 메뉴" className="hidden md:block">
       <ul className="flex items-center gap-1">
-        {TABS.map((tab) => {
+        {[...TABS, ...PC_ONLY_TABS].map((tab) => {
           const isActive = isTabActive(tab.href, pathname);
           return (
             <li key={tab.href}>
