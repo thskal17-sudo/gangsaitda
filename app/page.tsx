@@ -491,12 +491,13 @@ function LockIcon() {
 function LatestNoticeLine({ notice }: { notice: NoticeSummary }) {
   return (
     <div className="mt-5 flex items-center gap-2 rounded-card bg-bg py-1 pr-2 pl-4 md:mt-8 md:pl-5">
-      <span className="shrink-0 rounded-badge bg-brand/10 px-2 py-0.5 text-[12px] font-bold text-brand">공지</span>
-      <Link href={`/notices/${notice.id}`} className="min-w-0 flex-1 truncate py-2.5 text-[14px] font-medium text-ink hover:underline md:text-[15px]">
+      {/* 눈에 띄게 주황(로고 "잇") 바탕에 흰 글씨 */}
+      <span className="shrink-0 rounded-badge bg-accent px-2.5 py-1 text-[13px] leading-none font-bold text-white">공지</span>
+      <Link href={`/notices/${notice.id}`} className="min-w-0 flex-1 truncate py-2.5 text-[14px] font-semibold text-ink hover:underline md:text-[15px]">
         {notice.title}
       </Link>
       <Link href="/notices" className="shrink-0 px-2 py-2.5 text-[13px] font-semibold text-muted hover:text-ink">
-        전체
+        전체 ›
       </Link>
     </div>
   );
