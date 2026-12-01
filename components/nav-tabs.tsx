@@ -1,6 +1,7 @@
 /**
- * 메뉴 목록. 휴대폰의 하단 탭과 PC의 위쪽 메뉴가 함께 쓴다.
- * 메뉴를 늘리거나 이름을 바꿀 때는 이 배열만 고치면 된다.
+ * 휴대폰 하단 탭 앞 4칸 (마지막 칸은 아래 회원가입/로그아웃).
+ * PC 위쪽 메뉴는 이 중 '홈'을 뺀 3칸 + 공지사항 (아래 PC_TABS). 이름을 바꾸면 두 곳에 함께 반영된다.
+ * 주소(/jobs, /certificates)는 이름이 바뀌어도 그대로 둔다 (이미 공유된 링크가 계속 열리게).
  */
 export const TABS = [
   {
@@ -10,7 +11,7 @@ export const TABS = [
   },
   {
     href: "/jobs",
-    label: "공고",
+    label: "채용정보",
     icon: (
       <>
         <rect x="3" y="7" width="18" height="13" rx="2" />
@@ -21,7 +22,7 @@ export const TABS = [
   },
   {
     href: "/certificates",
-    label: "자격증",
+    label: "자기개발",
     icon: (
       <>
         <circle cx="12" cy="9" r="5.5" />
@@ -43,10 +44,14 @@ export const TABS = [
 ];
 
 /**
- * PC 위쪽 메뉴에만 있는 칸 (TABS 다음, 회원가입/로그아웃 앞). 휴대폰 하단 탭은 5칸 그대로 두고,
- * 휴대폰에서는 사이트 맨 아래 링크와 홈 화면 최근 공지 한 줄로 들어간다.
+ * PC 위쪽 메뉴 4칸: 채용정보 · 자기개발 · 강사섭외 · 공지사항.
+ * 홈은 왼쪽 로고, 로그인·회원가입·마이페이지는 오른쪽 버튼(components/header-auth.tsx), 로그아웃은 마이페이지 안.
+ * 공지사항은 휴대폰 하단 탭에는 없고, 홈 공지 칸과 사이트 맨 아래 링크로 들어간다.
  */
-export const PC_ONLY_TABS = [{ href: "/notices", label: "공지사항" }];
+export const PC_TABS: { href: string; label: string }[] = [
+  ...TABS.filter((tab) => tab.href !== "/"),
+  { href: "/notices", label: "공지사항" },
+];
 
 /**
  * 마지막 칸은 로그인 상태에 따라 바뀐다.

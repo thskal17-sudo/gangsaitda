@@ -11,7 +11,7 @@ import { getCurrentMember, getMemberType } from "@/lib/member";
 import { getMySavedJobIds } from "@/lib/saved-jobs";
 import { countByRegion, parseRegionParam, regionGroupOfJob } from "@/lib/regions";
 
-export const metadata: Metadata = { title: "공고" };
+export const metadata: Metadata = { title: "채용정보" };
 
 /**
  * 공고 목록. 주소 끝에 ?view=today 가 붙으면 '오늘 올라온 공고'만 보여준다 (홈에서 들어옴).
@@ -49,7 +49,7 @@ export default async function JobsPage({ searchParams }: PageProps<"/jobs">) {
   return (
     <section>
       <h1 className="text-[26px] font-bold leading-snug tracking-tight md:text-[30px]">
-        {onlyToday ? "오늘 올라온 공고" : "공고"}
+        {onlyToday ? "오늘 올라온 공고" : "채용정보"}
       </h1>
       <div className="mt-1 flex items-center justify-between gap-3">
         <p className="text-sm text-muted">

@@ -2,18 +2,19 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useFormStatus } from "react-dom";
-import { LOGOUT_TAB, PC_ONLY_TABS, SIGNUP_TAB, TABS, isTabActive } from "@/components/nav-tabs";
-import { logout } from "@/lib/auth-actions";
+import { PC_TABS, isTabActive } from "@/components/nav-tabs";
 
-/** PC 화면(가로 768px 이상)의 위쪽 메뉴. 휴대폰에서는 숨기고 하단 탭을 쓴다. */
-export default function TopNav({ isMember }: { isMember: boolean }) {
+/**
+ * PC 화면(가로 768px 이상)의 위쪽 메뉴 4칸 (채용정보 · 자기개발 · 강사섭외 · 공지사항). 휴대폰에서는 숨기고 하단 탭을 쓴다.
+ * 홈은 왼쪽 로고, 로그인·회원가입·마이페이지는 오른쪽 버튼, 로그아웃은 마이페이지 안에 있다.
+ */
+export default function TopNav() {
   const pathname = usePathname();
 
   return (
     <nav aria-label="주요 메뉴" className="hidden md:block">
       <ul className="flex items-center gap-1">
-        {[...TABS, ...PC_ONLY_TABS].map((tab) => {
+        {PC_TABS.map((tab) => {
           const isActive = isTabActive(tab.href, pathname);
           return (
             <li key={tab.href}>
@@ -23,22 +24,6 @@ export default function TopNav({ isMember }: { isMember: boolean }) {
             </li>
           );
         })}
-
-        <li>
-          {isMember ? (
-            <form action={logout}>
-              <LogoutButton />
-            </form>
-          ) : (
-            <Link
-              href={SIGNUP_TAB.href}
-              aria-current={pathname === SIGNUP_TAB.href ? "page" : undefined}
-              className={itemClass(pathname === SIGNUP_TAB.href)}
-            >
-              {SIGNUP_TAB.label}
-            </Link>
-          )}
-        </li>
       </ul>
     </nav>
   );
@@ -49,13 +34,4 @@ function itemClass(isActive: boolean) {
   return `flex h-10 items-center rounded-badge px-4 text-[15px] transition-colors ${
     isActive ? "bg-brand/12 font-bold text-brand" : "font-medium text-muted hover:text-ink"
   }`;
-}
-
-function LogoutButton() {
-  const { pending } = useFormStatus();
-  return (
-    <button type="submit" disabled={pending} className={`${itemClass(false)} disabled:opacity-60`}>
-      {pending ? "나가는 중…" : LOGOUT_TAB.label}
-    </button>
-  );
 }

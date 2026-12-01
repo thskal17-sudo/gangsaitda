@@ -76,7 +76,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
               />
             </Link>
             <div className="flex items-center gap-2 md:gap-4">
-              <TopNav isMember={member !== null} />
+              <TopNav />
               <HeaderAuth isMember={member !== null} />
             </div>
           </div>
