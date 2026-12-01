@@ -33,7 +33,7 @@ export default async function AdminNoticesPage({ searchParams }: PageProps<"/adm
             <Link href="/notices" className="font-semibold text-brand hover:underline">
               공지사항 화면
             </Link>
-            에 올라가요. 가장 최근 공지는 홈 화면에도 한 줄로 보여요.
+            에 올라가요. 최근 공지 3개는 홈 화면에도 보여요.
           </p>
         </div>
         {notices && (

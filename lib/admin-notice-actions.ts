@@ -13,7 +13,7 @@ type Fail = { error: string };
 const NOT_ADMIN: Fail = { error: "관리자만 할 수 있어요. 다시 로그인해 주세요." };
 const RETRY: Fail = { error: "다시 시도해 주세요." };
 
-/** 공지사항 화면·홈 화면(최근 공지 한 줄)·관리자 화면에 바로 반영 */
+/** 공지사항 화면·홈 화면(최근 공지 칸)·관리자 화면에 바로 반영 */
 function refresh(id?: string) {
   revalidatePath("/");
   revalidatePath("/notices");

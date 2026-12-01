@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 
 /**
  * 공지사항 목록 (누구나). 새 글이 위. 운영자가 관리자 화면 '공지사항'에서 쓴다.
- * 들어오는 곳: PC 위쪽 메뉴 '공지사항', 사이트 맨 아래 링크, 홈 화면 최근 공지 한 줄.
+ * 들어오는 곳: PC 위쪽 메뉴 '공지사항', 사이트 맨 아래 링크, 홈 화면 최근 공지 칸(3개).
  */
 export default async function NoticesPage() {
   await connection();

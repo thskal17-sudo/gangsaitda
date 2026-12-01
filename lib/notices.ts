@@ -42,21 +42,23 @@ export async function getNotices(): Promise<NoticeSummary[] | null> {
   return (data as Row[]).map(toSummary);
 }
 
-/** 가장 최근 공지 하나 (홈 화면 한 줄). 없거나 읽지 못하면 null */
-export async function getLatestNotice(): Promise<NoticeSummary | null> {
+/** 홈 화면 공지 칸에 보여 줄 공지 수 */
+export const HOME_NOTICE_COUNT = 3;
+
+/** 최근 공지 몇 개 (홈 화면 공지 칸, 새 글이 위). 없거나 읽지 못하면 빈 목록 */
+export async function getRecentNotices(limit = HOME_NOTICE_COUNT): Promise<NoticeSummary[]> {
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("notices")
     .select("id, title, created_at")
     .order("created_at", { ascending: false })
     .order("id", { ascending: false })
-    .limit(1)
-    .maybeSingle();
+    .limit(limit);
   if (error) {
     console.error("최근 공지를 불러오지 못했습니다:", error.message);
-    return null;
+    return [];
   }
-  return data ? toSummary(data as Row) : null;
+  return (data as Row[]).map(toSummary);
 }
 
 /** 공지 하나. 번호가 틀렸거나 지워졌으면(또는 읽지 못하면) null */
