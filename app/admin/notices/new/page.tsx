@@ -18,7 +18,7 @@ export default async function AdminNewNoticePage() {
         ← 공지사항
       </Link>
       <h1 className="mt-2 text-[26px] font-bold leading-snug tracking-tight md:text-[30px]">새 공지 쓰기</h1>
-      <p className="mt-1 text-sm text-muted">올리면 공지사항 화면 맨 위와 홈 화면 한 줄에 바로 보여요.</p>
+      <p className="mt-1 text-sm text-muted">올리면 공지사항 화면 맨 위와 홈 화면 공지 칸에 바로 보여요.</p>
       <div className="mt-5 max-w-[720px]">
         <AdminNoticeForm />
       </div>
