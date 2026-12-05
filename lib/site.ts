@@ -46,8 +46,7 @@ export const KAKAO_CHAT_URL = "https://pf.kakao.com/_EEneX/chat";
 export const SOCIAL_LINKS: { key: "instagram" | "threads" | "blog" | "kakao"; label: string; href: string }[] = [
   { key: "instagram", label: "인스타그램", href: "https://www.instagram.com/gangsaitda" },
   { key: "threads", label: "스레드", href: "https://www.threads.com/@gangsaitda" },
-  // 네이버 블로그: 주소가 정해지면 넣는다 (예: https://blog.naver.com/아이디)
-  { key: "blog", label: "네이버 블로그", href: "" },
+  { key: "blog", label: "네이버 블로그", href: "https://blog.naver.com/gangsaitda_" },
   { key: "kakao", label: "카카오톡 채널", href: "https://pf.kakao.com/_EEneX" },
 ];
 
