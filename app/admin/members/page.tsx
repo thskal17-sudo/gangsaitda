@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { connection } from "next/server";
+import MemberDeleteButton from "@/components/admin-member-delete-button";
 import MemberTypeButton from "@/components/admin-member-type-button";
 import AdminShell, { NotAdminCard } from "@/components/admin-shell";
 import { checkAdmin } from "@/lib/admin";
@@ -12,7 +13,7 @@ export const metadata: Metadata = { title: "회원", robots: { index: false, fol
 
 /**
  * 관리자 · 회원 목록. 가입한 회원을 최근 순으로 본다.
- * 회원 종류(강사 / 기관)를 보여 주고, 가입할 때 잘못 고른 회원은 여기서 바꾼다.
+ * 회원 종류(강사 / 기관)를 보여 주고, 가입할 때 잘못 고른 회원은 여기서 바꾼다. 탈퇴를 부탁한 회원은 줄 끝 [탈퇴]로 지운다.
  * '문자 수신 동의만'(?sms=1)을 누르면 교육·강의 섭외 소식 문자를 받겠다고 한 회원만 보인다. 문자는 이 회원들에게만 보낸다.
  */
 export default async function AdminMembersPage({ searchParams }: PageProps<"/admin/members">) {
@@ -22,7 +23,15 @@ export default async function AdminMembersPage({ searchParams }: PageProps<"/adm
   const params = await searchParams;
   const filter = parseMemberFilter(params);
   const { q, smsOnly } = filter;
-  const failed = params.failed === "type";
+  // 종류 바꾸기·탈퇴시키기 결과 안내 (lib/admin-member-actions.ts)
+  const FAILED: Record<string, string> = {
+    type: "회원 종류를 바꾸지 못했어요. 잠시 뒤에 다시 시도해 주세요.",
+    delete: "탈퇴시키지 못했어요. 잠시 뒤에 다시 시도해 주세요.",
+    admin: "관리자 계정은 여기서 탈퇴시킬 수 없어요.",
+    self: "내 계정은 여기서 지울 수 없어요. 마이페이지의 회원 탈퇴를 써 주세요.",
+  };
+  const failed = typeof params.failed === "string" ? FAILED[params.failed] : undefined;
+  const deleted = params.deleted === "1";
 
   const today = todayInSeoul();
   const weekAgo = addDays(today, -6);
@@ -58,7 +67,12 @@ export default async function AdminMembersPage({ searchParams }: PageProps<"/adm
 
       {failed && (
         <p role="alert" className="mt-4 rounded-card bg-warn/8 px-5 py-4 text-[15px] font-semibold text-warn">
-          회원 종류를 바꾸지 못했어요. 잠시 뒤에 다시 시도해 주세요.
+          {failed}
+        </p>
+      )}
+      {deleted && !failed && (
+        <p role="status" className="mt-4 rounded-card bg-ok/10 px-5 py-4 text-[15px] font-semibold text-ok">
+          회원을 탈퇴시켰어요. 회원 정보와 올린 파일이 모두 지워졌어요.
         </p>
       )}
 
@@ -132,19 +146,20 @@ export default async function AdminMembersPage({ searchParams }: PageProps<"/adm
           </p>
         ) : (
           <>
-            <div className="mt-3 hidden grid-cols-[110px_minmax(0,1fr)_minmax(0,1.3fr)_130px_150px_56px] gap-4 border-b border-line pb-2 text-[13px] font-semibold text-muted md:grid">
+            <div className="mt-3 hidden grid-cols-[110px_minmax(0,1fr)_minmax(0,1.3fr)_130px_150px_56px_52px] gap-4 border-b border-line pb-2 text-[13px] font-semibold text-muted md:grid">
               <span>가입일</span>
               <span>이름</span>
               <span>이메일</span>
               <span>연락처</span>
               <span>종류</span>
               <span>등급</span>
+              <span className="sr-only">탈퇴</span>
             </div>
             <ul className="divide-y divide-line">
               {shown.map((m) => (
                 <li
                   key={m.id}
-                  className="py-3.5 md:grid md:grid-cols-[110px_minmax(0,1fr)_minmax(0,1.3fr)_130px_150px_56px] md:items-center md:gap-4"
+                  className="py-3.5 md:grid md:grid-cols-[110px_minmax(0,1fr)_minmax(0,1.3fr)_130px_150px_56px_52px] md:items-center md:gap-4"
                 >
                   <span className="nums hidden text-[14px] text-muted md:block">{formatKoreanDate(m.joinedDate)}</span>
                   <div className="flex items-center justify-between gap-3 md:block">
@@ -159,7 +174,7 @@ export default async function AdminMembersPage({ searchParams }: PageProps<"/adm
                   </a>
                   <div className="mt-1 flex items-center gap-2 md:contents">
                     <span className="flex flex-col">
-                      <a href={`tel:${m.phone}`} className="nums text-[14px] text-ink hover:text-brand hover:underline">
+                      <a href={`tel:${m.phone}`} className="nums text-[14px] whitespace-nowrap text-ink hover:text-brand hover:underline">
                         {formatPhone(m.phone)}
                       </a>
                       {m.smsDate && <span className="nums text-[12px] font-semibold text-ok">문자 동의 · {formatKoreanDate(m.smsDate)}</span>}
@@ -175,6 +190,7 @@ export default async function AdminMembersPage({ searchParams }: PageProps<"/adm
                       <MemberTypeButton id={m.id} name={m.name} type={m.type} />
                     </div>
                     <span className="w-fit rounded-badge bg-bg px-2.5 py-0.5 text-[12px] font-semibold text-muted">{m.grade}</span>
+                    <MemberDeleteButton id={m.id} name={m.name} email={m.email} />
                   </div>
                 </li>
               ))}
