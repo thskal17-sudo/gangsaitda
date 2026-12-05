@@ -122,7 +122,7 @@ function SocialLinks() {
             rel="noopener noreferrer"
             aria-label={`강사잇다 ${l.label} (새 창)`}
             title={l.label}
-            className="flex size-10 items-center justify-center rounded-full bg-line/70 text-ink/70 transition-colors hover:bg-ink hover:text-white"
+            className="group flex size-10 items-center justify-center rounded-full bg-line/70 text-ink/70 transition-colors hover:bg-ink hover:text-white"
           >
             <SocialIcon name={l.key} />
           </a>
@@ -180,7 +180,8 @@ function SocialIcon({ name }: { name: (typeof SOCIAL_LINKS)[number]["key"] }) {
             textAnchor="middle"
             fontSize="7"
             fontWeight="800"
-            fill="white"
+            // 글자는 바탕과 같은 색: 평소 흰색, 마우스를 올리면(아이콘이 흰색이 되면) 진한 색
+            className="fill-white group-hover:fill-ink"
             fontFamily="sans-serif"
           >
             blog

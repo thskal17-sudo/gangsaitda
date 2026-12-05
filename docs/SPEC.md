@@ -376,7 +376,7 @@
 - 그 아래 "© 강사잇다", **공지사항** 링크, **이용약관** 링크, **개인정보처리방침** 링크, 회원에게만 "회원 탈퇴" 링크.
 - 이메일 옆에 "문의: 카카오톡 채널 ‘강사잇다’" 링크 (1:1 채팅 주소, `lib/site.ts`의 `KAKAO_CHAT_URL`).
 - **SNS 아이콘** (동그란 회색 버튼, 누르면 새 창): PC 는 운영자 정보 오른쪽, 휴대폰은 운영자 정보 아래.
-  인스타그램(`instagram.com/gangsaitda`) · 스레드(`threads.com/@gangsaitda`) · 네이버 블로그(주소 확인 중, 지금은 안 보임) · 카카오톡 채널(`pf.kakao.com/_EEneX`).
+  인스타그램(`instagram.com/gangsaitda`) · 스레드(`threads.com/@gangsaitda`) · 네이버 블로그(`blog.naver.com/gangsaitda_`) · 카카오톡 채널(`pf.kakao.com/_EEneX`).
   주소는 `lib/site.ts`의 `SOCIAL_LINKS` 한 곳에서 고치고, 빈 칸("")이면 그 아이콘은 보이지 않습니다.
 
 ## 4-1-1-1. 카톡 문의 버튼
