@@ -39,6 +39,18 @@ export const OPERATOR = {
  */
 export const KAKAO_CHAT_URL = "https://pf.kakao.com/_EEneX/chat";
 
+/**
+ * 사이트 맨 아래 SNS 아이콘 (components/site-footer.tsx). 누르면 새 창으로 열린다.
+ * 주소가 빈 칸("")이면 그 아이콘은 보이지 않는다. 계정이 생기거나 바뀌면 이 목록만 고치면 된다.
+ */
+export const SOCIAL_LINKS: { key: "instagram" | "threads" | "blog" | "kakao"; label: string; href: string }[] = [
+  { key: "instagram", label: "인스타그램", href: "https://www.instagram.com/gangsaitda" },
+  { key: "threads", label: "스레드", href: "https://www.threads.com/@gangsaitda" },
+  // 네이버 블로그: 주소가 정해지면 넣는다 (예: https://blog.naver.com/아이디)
+  { key: "blog", label: "네이버 블로그", href: "" },
+  { key: "kakao", label: "카카오톡 채널", href: "https://pf.kakao.com/_EEneX" },
+];
+
 /** 서비스 이용약관(/terms)에 들어가는 값 */
 export const TERMS = {
   /** 시행일. 약관을 고치면 새 시행일로 바꾸고, 시행 7일 전(회원에게 불리한 변경은 30일 전)부터 사이트에 알린다. */
