@@ -78,14 +78,25 @@ export async function removeAllMemberFiles(memberId: string): Promise<void> {
   await removeMemberFiles(memberId, "all");
 }
 
-async function removeMemberFiles(memberId: string, scope: "profile" | "all"): Promise<void> {
-  const supabase = await createClient();
-  const { data: files } = await supabase.storage.from(PROFILE_BUCKET).list(memberId);
-  if (files && files.length > 0) {
-    await supabase.storage.from(PROFILE_BUCKET).remove(files.map((f) => `${memberId}/${f.name}`));
+/**
+ * 관리자가 회원을 탈퇴시킬 때: removeAllMemberFiles 와 같지만, 남의 폴더라 프로필 파일도 사이트 서버 열쇠로 지운다.
+ * 서버 열쇠(SUPABASE_SECRET_KEY)가 없으면 아무것도 지우지 않는다. 계정을 지우기 **전에** 불러야 한다.
+ */
+export async function removeAllMemberFilesByAdmin(memberId: string): Promise<void> {
+  await removeMemberFiles(memberId, "all", true);
+}
+
+async function removeMemberFiles(memberId: string, scope: "profile" | "all", byAdmin = false): Promise<void> {
+  const service = createServiceClient();
+  // 본인은 자기 폴더를 지울 수 있다 (저장소 규칙). 관리자는 서버 열쇠로 지운다.
+  const owner = byAdmin ? service : await createClient();
+  if (owner) {
+    const { data: files } = await owner.storage.from(PROFILE_BUCKET).list(memberId);
+    if (files && files.length > 0) {
+      await owner.storage.from(PROFILE_BUCKET).remove(files.map((f) => `${memberId}/${f.name}`));
+    }
   }
 
-  const service = createServiceClient();
   if (!service) return;
   let query = service.from("request_matches").select("plan_path, apply_profile_path").eq("member_id", memberId);
   if (scope === "profile") query = query.is("applied_at", null);
