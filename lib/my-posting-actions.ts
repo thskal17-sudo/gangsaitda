@@ -8,6 +8,7 @@ import { getCurrentMember } from "@/lib/member";
 import { getMyRequest } from "@/lib/my-requests";
 import { postingSchema } from "@/lib/posting-schema";
 import { SITE_URL } from "@/lib/site";
+import { shareNewJobsOnThreads } from "@/lib/threads";
 import { createClient } from "@/lib/supabase/server";
 
 /*
@@ -69,4 +70,56 @@ export async function closeMyPosting(requestId: string): Promise<void> {
   revalidatePath("/jobs");
   revalidatePath("/");
   redirect(`${pagePath(requestId)}?done=closed`);
+}
+
+/**
+ * 의뢰: 강사잇다가 쓴 공고를 기관이 [이대로 올려 주세요] → 채용정보에 바로 게시 (supabase/request-posting-draft.sql 의 org_approve_posting).
+ * 운영자 카톡으로 알리고, Threads 를 연결했으면 새 공고로 올린다.
+ */
+export async function approveDraftPosting(requestId: string): Promise<void> {
+  if (!ID.test(requestId)) redirect("/account/requests");
+  if (!(await getCurrentMember())) redirect(`/login?next=${encodeURIComponent(pagePath(requestId))}`);
+
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("org_approve_posting", { p_request_id: Number(requestId) });
+  if (error || !data) {
+    console.error("[my-posting] 공고 확인(게시) 실패", error?.code, error?.message);
+    redirect(`${pagePath(requestId)}?failed=${error?.code === "22023" ? "approve-state" : "approve"}`);
+  }
+
+  const jobId = String(data);
+  const request = await getMyRequest(requestId);
+  const text = `[강사잇다] 기관이 공고를 확인해서 채용정보에 올라갔어요\n기관: ${request?.orgName ?? ""}\n분야: ${request?.subject ?? ""}`;
+  after(() => sendKakaoToMe(text, `${SITE_URL}/jobs/${jobId}`, "공고 보기"));
+  after(() => shareNewJobsOnThreads([jobId]));
+
+  revalidatePath(pagePath(requestId));
+  revalidatePath("/account/requests");
+  revalidatePath("/admin/requests");
+  revalidatePath("/jobs");
+  revalidatePath("/");
+  redirect(`${pagePath(requestId)}?done=published`);
+}
+
+/** 의뢰: 강사잇다가 쓴 공고에 [고쳐 주세요] + 메모 → '수정 요청' (운영자가 고쳐서 다시 보낸다) */
+export async function requestDraftChange(requestId: string, formData: FormData): Promise<void> {
+  if (!ID.test(requestId)) redirect("/account/requests");
+  if (!(await getCurrentMember())) redirect(`/login?next=${encodeURIComponent(pagePath(requestId))}`);
+  const note = String(formData.get("note") ?? "").trim().slice(0, 500);
+  if (!note) redirect(`${pagePath(requestId)}?failed=change-note`);
+
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("org_request_posting_change", { p_request_id: Number(requestId), p_note: note });
+  if (error) {
+    console.error("[my-posting] 공고 수정 요청 실패", error.code, error.message);
+    redirect(`${pagePath(requestId)}?failed=change`);
+  }
+
+  const request = await getMyRequest(requestId);
+  const text = `[강사잇다] 기관이 공고 수정을 요청했어요\n기관: ${request?.orgName ?? ""}\n메모: ${note}`;
+  after(() => sendKakaoToMe(text, `${SITE_URL}/admin/requests/${requestId}`, "공고 고치기"));
+
+  revalidatePath(pagePath(requestId));
+  revalidatePath("/admin/requests");
+  redirect(`${pagePath(requestId)}?done=change`);
 }

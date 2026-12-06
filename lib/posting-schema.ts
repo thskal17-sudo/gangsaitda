@@ -29,7 +29,7 @@ export const postingSchema = z.object({
 export type PostingInput = z.infer<typeof postingSchema>;
 
 /** 처음 쓸 때 의뢰 내용으로 미리 채워 두는 글. 담당자가 고쳐 쓰면 된다. */
-export function prefillPosting(request: MyRequest): PostingInput {
+export function prefillPosting(request: Pick<MyRequest, "orgName" | "subject" | "schedule" | "target" | "budget" | "message">): PostingInput {
   const lines = [
     "■ 수업 내용",
     request.subject,

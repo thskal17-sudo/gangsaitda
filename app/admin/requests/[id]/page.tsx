@@ -3,6 +3,7 @@ import Link from "next/link";
 import { connection } from "next/server";
 import { AddMatchButton, MatchStatusButtons, PlanUpload, RemoveMatchButton, VerifyButton } from "@/components/admin-match-buttons";
 import PostingReview from "@/components/admin-posting-review";
+import AdminPostingDraftForm from "@/components/admin-posting-draft-form";
 import { FilterRow, ProfileRow, pick } from "@/components/admin-profile-row";
 import RequestCard from "@/components/admin-request-card";
 import RequestStatusButtons from "@/components/admin-request-status";
@@ -13,6 +14,7 @@ import { getAllProfiles } from "@/lib/admin-profiles";
 import { getFeedbacks, getMatches, getMemberNames, getPosting, getRequest } from "@/lib/admin-requests";
 import { formatKoreanDate, todayInSeoul } from "@/lib/date";
 import { MATCH_STATUS_STYLE } from "@/lib/match-status";
+import { prefillPosting } from "@/lib/posting-schema";
 import { PROFILE_FIELDS, PROFILE_REGIONS } from "@/lib/profile-schema";
 
 export const metadata: Metadata = { title: "추천 강사 관리", robots: { index: false, follow: false } };
@@ -38,6 +40,7 @@ const MAIL: Record<string, { text: string; ok: boolean }> = {
 
 /** 모집 공고를 처리하고 돌아왔을 때(?done=…) 띄울 안내 */
 const DONE: Record<string, string> = {
+  drafted: "기관에 공고 확인 요청을 보냈어요. 담당자가 [이대로 올려 주세요]를 누르면 채용정보에 자동으로 올라가요.",
   approved: "공고를 승인해 공고 목록에 올렸어요.",
   rejected: "공고를 반려했어요. 담당자가 고쳐서 다시 낼 수 있어요.",
 };
@@ -149,8 +152,56 @@ export default async function AdminRequestMatchPage({ params, searchParams }: Pa
         </div>
       </section>
 
-      {/* ② 모집 공고 (담당자가 썼을 때만) */}
-      {posting && (
+      {/* ② 모집 공고 — 의뢰: 강사잇다가 써서 기관에 확인 요청 (게시 전까지) */}
+      {request.kind === "의뢰" && (!posting || (posting.writtenBy === "운영자" && posting.status !== "승인")) && (
+        <section aria-labelledby="draft-title-h" className="mt-4 rounded-card bg-white p-5 md:p-6">
+          <h2 id="draft-title-h" className="flex flex-wrap items-center gap-2 text-[17px] font-bold text-ink">
+            ② 모집 공고 쓰기
+            {posting?.status === "기관 확인 중" && (
+              <span className="rounded-badge bg-brand/10 px-2.5 py-0.5 text-[12px] font-semibold text-brand">기관 확인 기다리는 중</span>
+            )}
+            {posting?.status === "수정 요청" && (
+              <span className="rounded-badge bg-accent px-2.5 py-0.5 text-[12px] font-semibold text-white">기관이 수정 요청</span>
+            )}
+          </h2>
+          <p className="mt-1 text-[14px] leading-relaxed text-muted">
+            강사잇다가 의뢰 내용으로 공고를 써서 기관에 확인 요청을 보내요. 기관이 확인하면 채용정보에 자동으로 올라가요.
+            {posting && (
+              <span className="nums">
+                {" "}
+                · {formatKoreanDate(posting.submittedDate)} 보냄{posting.reviewedDate && ` · ${formatKoreanDate(posting.reviewedDate)} 기관 답변`}
+              </span>
+            )}
+          </p>
+          {posting?.status === "수정 요청" && posting.reviewNote && (
+            <p className="mt-3 rounded-control bg-accent/10 px-4 py-3 text-[15px] leading-relaxed whitespace-pre-line text-ink">
+              <b className="text-accent">기관 메모:</b> {posting.reviewNote}
+            </p>
+          )}
+          {!request.verifiedDate ? (
+            <p className="mt-3 rounded-control bg-warn/8 px-4 py-3 text-[14px] font-semibold text-warn">① 기관 확인을 먼저 해 주세요. 확인 뒤에 공고를 보낼 수 있어요.</p>
+          ) : (
+            <AdminPostingDraftForm
+              requestId={request.id}
+              resend={Boolean(posting)}
+              initial={
+                posting
+                  ? {
+                      title: posting.title,
+                      deadline: posting.deadline,
+                      description: posting.description,
+                      qualifications: posting.qualifications ?? "",
+                      documents: posting.documents ?? "",
+                    }
+                  : prefillPosting(request)
+              }
+            />
+          )}
+        </section>
+      )}
+
+      {/* ② 모집 공고 (기관이 썼거나, 게시된 공고) */}
+      {posting && (request.kind !== "의뢰" || posting.writtenBy === "기관" || posting.status === "승인") && (
         <section aria-labelledby="posting-title" className="mt-4 rounded-card bg-white p-5 md:p-6">
           <h2 id="posting-title" className="flex flex-wrap items-center gap-2 text-[17px] font-bold text-ink">
             ② 모집 공고

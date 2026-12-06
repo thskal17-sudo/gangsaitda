@@ -66,6 +66,10 @@ export default function RequestCard({
           </span>
         )}
         {posting?.status === "반려" && <span className="rounded-badge bg-warn/10 px-2.5 py-0.5 text-[12px] font-semibold text-warn">공고 반려함</span>}
+        {posting?.status === "기관 확인 중" && (
+          <span className="rounded-badge bg-brand/10 px-2.5 py-0.5 text-[12px] font-semibold text-brand">공고 기관 확인 중</span>
+        )}
+        {posting?.status === "수정 요청" && <span className="rounded-badge bg-accent px-2.5 py-0.5 text-[12px] font-semibold text-white">공고 수정 요청</span>}
         <span className="nums">
           {r.receivedDate === today ? "오늘" : formatKoreanDate(r.receivedDate)} 받음 · {r.id}번
         </span>
