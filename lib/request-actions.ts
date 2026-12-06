@@ -1,10 +1,12 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
 import { after } from "next/server";
 import { phoneDigits } from "@/lib/auth-schema";
 import { sendKakaoToMe } from "@/lib/kakao";
 import { getCurrentMember, getMemberType } from "@/lib/member";
-import { requestSchema } from "@/lib/request-schema";
+import { directPostingSchema, requestSchema } from "@/lib/request-schema";
 import { SITE_URL } from "@/lib/site";
 import { createClient } from "@/lib/supabase/server";
 
@@ -63,4 +65,61 @@ export async function sendRequest(input: unknown): Promise<{ ok: true } | { erro
     await sendKakaoToMe(text, `${SITE_URL}/admin/requests`);
   });
   return { ok: true };
+}
+
+/**
+ * 기관 '직접 구인': 의뢰 없이 바로 모집 공고 올리기. 데이터베이스 함수(create_direct_posting, supabase/direct-posting.sql)가
+ * 기관 담당자 회원인지 확인하고 의뢰 한 줄(종류 '직접') + 모집 공고('검토 중')를 한 번에 만든다.
+ * 운영자가 승인하면 채용정보에 올라가고, 강사는 강사잇다에서 지원한다. 지원자는 '내 의뢰'에서 본다.
+ * 성공하면 그 의뢰 화면으로 간다. 운영자 카톡으로 검토 요청 알림 (실패해도 저장에는 영향 없음).
+ */
+export async function createDirectPosting(input: unknown): Promise<{ error: string } | undefined> {
+  const parsed = directPostingSchema.safeParse(input);
+  if (!parsed.success) return { error: parsed.error.issues[0].message };
+  const v = parsed.data;
+
+  if (!(await getCurrentMember())) return { error: "로그인이 풀렸습니다. 다시 로그인한 뒤 올려 주세요." };
+  if ((await getMemberType()) === "강사") return { error: "기관 담당자 회원만 모집 공고를 올릴 수 있어요." };
+  if (v.website) return { error: "다시 시도해 주세요." };
+
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("create_direct_posting", {
+    p_org_name: v.orgName,
+    p_org_type: v.orgType,
+    p_region: v.region,
+    p_contact_name: v.contactName,
+    p_contact_phone: phoneDigits(v.contactPhone),
+    p_contact_email: v.contactEmail,
+    p_subject: v.subject,
+    p_schedule: v.schedule,
+    p_target: v.target || null,
+    p_headcount: v.headcount === "" ? null : Number(v.headcount),
+    p_budget: v.budget || null,
+    p_title: v.title,
+    p_deadline: v.deadline,
+    p_description: v.description,
+    p_qualifications: v.qualifications || null,
+    p_documents: v.documents || null,
+  });
+  if (error || data === null || data === undefined) {
+    console.error("[request] 직접 구인 공고 저장 실패", error?.code, error?.message);
+    if (error?.code === "22023" || error?.code === "42501") return { error: error.message };
+    return { error: "공고를 올리지 못했어요. 잠시 뒤에 다시 시도해 주세요." };
+  }
+
+  const id = String(data);
+  after(async () => {
+    const text = [
+      `[강사잇다] 기관이 직접 모집 공고를 냈어요 (검토 요청)`,
+      `기관: ${v.orgName} (${v.orgType} · ${v.region})`,
+      `제목: ${v.title}`,
+      `마감: ${v.deadline}`,
+      `담당자: ${v.contactName} ${v.contactPhone}`,
+    ].join("\n");
+    await sendKakaoToMe(text, `${SITE_URL}/admin/requests/${id}`, "공고 검토하기");
+  });
+
+  revalidatePath("/account/requests");
+  revalidatePath("/admin/requests");
+  redirect(`/account/requests/${id}?done=posting`);
 }

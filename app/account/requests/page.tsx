@@ -33,7 +33,7 @@ export default async function MyRequestsPage() {
     <section className="mx-auto w-full max-w-[720px]">
       <h1 className="text-[26px] font-bold leading-snug tracking-tight md:text-[30px]">내 의뢰</h1>
       <p className="mt-1.5 text-[15px] leading-relaxed text-muted">
-        보내신 강사섭외 의뢰예요. 운영자가 기관을 확인한 뒤 의뢰에 맞는 강사님을 추천해 드려요.
+        보내신 강사섭외 의뢰와 직접 올린 모집 공고예요. 지원·추천된 강사님의 프로필을 보고 고를 수 있어요.
       </p>
 
       {requests.length === 0 ? (
@@ -63,6 +63,10 @@ export default async function MyRequestsPage() {
 function RequestLink({ request: r }: { request: MyRequest }) {
   const progress = r.status === "완료"
     ? { text: "섭외 완료", className: "bg-ink text-white" }
+    : r.kind === "직접" && r.postingStatus === "검토 중"
+    ? { text: "공고 검토 중", className: "bg-bg text-muted" }
+    : r.kind === "직접" && r.postingStatus === "반려"
+    ? { text: "공고를 고쳐 주세요", className: "bg-warn/10 text-warn" }
     : !r.verified
     ? { text: "운영자가 확인하고 있어요", className: "bg-bg text-muted" }
     : r.confirmedCount > 0
@@ -77,6 +81,7 @@ function RequestLink({ request: r }: { request: MyRequest }) {
     <Link href={`/account/requests/${r.id}`} className="group block rounded-card bg-white p-5 transition-transform active:scale-[0.99] md:p-6">
       <div className="flex items-center gap-2">
         <span className={`rounded-badge px-2.5 py-0.5 text-[12px] font-semibold ${progress.className}`}>{progress.text}</span>
+        <KindBadge kind={r.kind} />
         <span className="nums text-[13px] text-muted">{formatKoreanDate(r.sentDate)} 보냄</span>
       </div>
       <p className="mt-2 text-[18px] font-bold tracking-tight text-ink group-hover:text-brand">{r.subject}</p>
@@ -106,5 +111,14 @@ function RequestLink({ request: r }: { request: MyRequest }) {
         </p>
       )}
     </Link>
+  );
+}
+
+/** 직접 구인 / 의뢰 표시 */
+function KindBadge({ kind }: { kind: MyRequest["kind"] }) {
+  return (
+    <span className={`rounded-badge px-2.5 py-0.5 text-[12px] font-semibold ${kind === "직접" ? "bg-accent/10 text-accent" : "bg-brand/8 text-brand"}`}>
+      {kind === "직접" ? "직접 구인" : "의뢰"}
+    </span>
   );
 }
