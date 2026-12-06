@@ -14,9 +14,9 @@ export const metadata: Metadata = { title: "강사섭외 의뢰", robots: { inde
 /**
  * 기관이 보낸 것의 종류 (instructor_requests.kind, supabase/direct-posting.sql).
  * - 의뢰 (offer): 강사잇다에 맡김. 강사잇다가 공고를 올려 모집하고, 운영자 추천도 한다.
- * - 직접 구인 (posting): 기관이 모집 공고를 직접 씀. 운영자는 공고를 승인하면 된다.
+ * - 공고만 올리기 (posting): 기관이 '공고만 올릴게요'. 기관이 쓴 공고를 운영자가 승인하면 된다 (추천은 하지 않음).
  */
-const KINDS = { offer: "의뢰", posting: "직접 구인" } as const;
+const KINDS = { offer: "의뢰", posting: "공고만 올리기" } as const;
 type Kind = keyof typeof KINDS;
 const isKind = (v: unknown): v is Kind => v === "offer" || v === "posting";
 
@@ -78,7 +78,7 @@ export default async function AdminRequestsPage({ searchParams }: PageProps<"/ad
         <p role="status" className="mt-4 rounded-card bg-accent/10 px-5 py-4 text-[15px] font-semibold text-accent">
           기관이 낸 모집 공고 <span className="nums">{reviewCount}</span>건이 검토를 기다려요.{" "}
           <Link href={href("posting", null)} className="underline underline-offset-2">
-            &lsquo;직접 구인&rsquo;만 보기
+            &lsquo;공고만 올리기&rsquo;만 보기
           </Link>{" "}
           → &lsquo;공고 검토 요청&rsquo; 표시가 붙은 의뢰의 &lsquo;추천 강사 관리&rsquo;에서 승인하거나 반려해 주세요.
         </p>
@@ -120,10 +120,10 @@ export default async function AdminRequestsPage({ searchParams }: PageProps<"/ad
       </nav>
       <p className="mt-2 text-[13px] text-muted">
         {kind === "posting"
-          ? "직접 구인: 기관이 모집 공고를 직접 쓴 것. 공고를 검토해 승인하면 채용정보에 올라가고, 강사는 강사잇다에서 지원해요."
+          ? "공고만 올리기: 기관이 공고만 올린 것. 공고를 검토해 승인하면 채용정보에 올라가고, 강사는 강사잇다에서 지원해요. 강사 추천은 하지 않아요."
           : kind === "offer"
             ? "의뢰: 강사잇다에 맡긴 것. 강사잇다가 공고를 올려 모집하고, 필요하면 강사를 추천해 주세요."
-            : "의뢰는 강사잇다가 모집을 맡고, 직접 구인은 기관이 쓴 공고를 승인만 하면 돼요."}
+            : "의뢰는 강사잇다가 모집을 맡고, 공고만 올리기는 기관이 쓴 공고를 승인만 하면 돼요."}
       </p>
 
       <div className="-mx-4 mt-4 flex gap-2 overflow-x-auto px-4 md:mx-0 md:px-0">

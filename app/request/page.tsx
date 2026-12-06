@@ -14,9 +14,9 @@ export const metadata: Metadata = { title: "강사섭외" };
  * 강사 회원에게는 의뢰서 대신 '기관 담당자 전용' 안내를 보여준다.
  * 활용설명서(/guide) 칸은 모두에게 보이지만, 설명서 자체는 기관 담당자 회원만 연다.
  *
- * 강사를 구하는 길 두 가지를 고른다 (?type=direct 면 직접 구인):
+ * 강사를 구하는 길 두 가지를 고른다 (?type=direct 면 공고만 올리기):
  *   - 강사잇다에 맡기기 (의뢰): 의뢰서만 보내면 강사잇다가 공고를 올려 모집한다.
- *   - 직접 모집 공고 올리기 (직접 구인): 기관이 공고를 써서 올린다 → 운영자 승인 뒤 게시 → 강사가 강사잇다에서 지원.
+ *   - 공고만 올리기: 기관이 공고만 써서 올린다 → 운영자 승인 뒤 게시 → 강사가 강사잇다에서 지원 → 기관이 내 의뢰에서 지원자 확인.
  */
 export default async function RequestPage({ searchParams }: PageProps<"/request">) {
   const member = await getCurrentMember();
@@ -39,8 +39,8 @@ export default async function RequestPage({ searchParams }: PageProps<"/request"
         <WayTab
           href="/request?type=direct"
           active={direct}
-          title="직접 모집 공고 올리기"
-          description="공고를 직접 쓰면 확인 뒤 채용정보에 올려요"
+          title="공고만 올리기"
+          description="공고를 쓰면 확인 뒤 채용정보에 올려요. 지원자는 내 의뢰에서 봐요"
         />
       </div>
       {/* 활용설명서: 기관 담당자 회원만 본다 (/guide). 나머지에게는 가입하면 볼 수 있다는 안내 */}

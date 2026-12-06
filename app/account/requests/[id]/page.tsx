@@ -92,7 +92,7 @@ export default async function MyRequestPage({ params, searchParams }: PageProps<
         <span
           className={`rounded-badge px-2.5 py-0.5 text-[12px] font-semibold ${request.kind === "직접" ? "bg-accent/10 text-accent" : "bg-brand/8 text-brand"}`}
         >
-          {request.kind === "직접" ? "직접 구인" : "의뢰"}
+          {request.kind === "직접" ? "공고만 올리기" : "의뢰"}
         </span>
         <span>
           {request.orgName} · <span className="nums">{formatKoreanDate(request.sentDate)}</span> 보냄

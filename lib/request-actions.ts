@@ -76,7 +76,7 @@ export async function sendRequest(input: unknown): Promise<{ ok: true } | { erro
 }
 
 /**
- * 기관 '직접 구인': 의뢰 없이 바로 모집 공고 올리기. 데이터베이스 함수(create_direct_posting, supabase/direct-posting.sql)가
+ * 기관 '공고만 올리기': 의뢰 없이 모집 공고만 올리기. 데이터베이스 함수(create_direct_posting, supabase/direct-posting.sql)가
  * 기관 담당자 회원인지 확인하고 의뢰 한 줄(종류 '직접') + 모집 공고('검토 중')를 한 번에 만든다.
  * 운영자가 승인하면 채용정보에 올라가고, 강사는 강사잇다에서 지원한다. 지원자는 '내 의뢰'에서 본다.
  * 성공하면 그 의뢰 화면으로 간다. 운영자 카톡으로 검토 요청 알림 (실패해도 저장에는 영향 없음).
@@ -110,7 +110,7 @@ export async function createDirectPosting(input: unknown): Promise<{ error: stri
     p_documents: v.documents || null,
   });
   if (error || data === null || data === undefined) {
-    console.error("[request] 직접 구인 공고 저장 실패", error?.code, error?.message);
+    console.error("[request] 공고만 올리기 저장 실패", error?.code, error?.message);
     if (error?.code === "22023" || error?.code === "42501") return { error: error.message };
     return { error: "공고를 올리지 못했어요. 잠시 뒤에 다시 시도해 주세요." };
   }
@@ -118,7 +118,7 @@ export async function createDirectPosting(input: unknown): Promise<{ error: stri
   const id = String(data);
   after(async () => {
     const text = [
-      `[강사잇다] 기관이 직접 모집 공고를 냈어요 (검토 요청)`,
+      `[강사잇다] 기관이 공고만 올렸어요 (검토 요청)`,
       `기관: ${v.orgName} (${v.orgType} · ${v.region})`,
       `제목: ${v.title}`,
       `마감: ${v.deadline}`,
