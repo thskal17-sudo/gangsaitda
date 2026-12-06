@@ -12,6 +12,7 @@ const MENU = [
   { key: "profiles", label: "강사 프로필", href: "/admin/profiles" },
   { key: "ads", label: "광고 관리", href: "/admin/ads" },
   { key: "notices", label: "공지사항", href: "/admin/notices" },
+  { key: "mail", label: "메일 설정", href: "/admin/mail" },
   { key: "kakao", label: "카톡 알림", href: "/admin/kakao" },
   { key: "threads", label: "Threads 게시", href: "/admin/threads" },
 ] as const;

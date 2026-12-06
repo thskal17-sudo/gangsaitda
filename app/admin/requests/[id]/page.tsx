@@ -32,7 +32,7 @@ const FAILED: Record<string, string> = {
 /** 승인·반려 안내 메일 결과 (?mail=…) */
 const MAIL: Record<string, { text: string; ok: boolean }> = {
   sent: { text: "담당자에게 안내 메일을 보냈어요.", ok: true },
-  off: { text: "안내 메일은 보내지 않았어요 (메일 보내기 설정 전: Vercel 환경 변수 RESEND_API_KEY). 담당자에게 직접 알려 주세요.", ok: false },
+  off: { text: "안내 메일은 보내지 않았어요 (메일 보내기 설정 전: 관리자 → 메일 설정). 담당자에게 직접 알려 주세요.", ok: false },
   failed: { text: "안내 메일을 보내지 못했어요. 담당자에게 직접 알려 주세요.", ok: false },
 };
 

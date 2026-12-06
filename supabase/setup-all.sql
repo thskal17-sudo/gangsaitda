@@ -3,7 +3,7 @@
 -- 중간에 하나라도 오류가 나면 아무것도 만들어지지 않습니다 (전부 되돌림). 오류 문구를 그대로 알려 주세요.
 --
 -- 아래 파일들을 순서대로 이어 붙인 것입니다. 각 파일을 따로 실행할 필요는 없습니다.
---   members.sql, jobs.sql, find-email.sql, instructor-requests.sql, instructor-requests-change-1.sql, today-job-count.sql, today-job-titles.sql, admins.sql, admin-job-create.sql, admin-job-edit.sql, admin-requests.sql, admin-members.sql, delete-account.sql, today-deadline-count.sql, instructor-requests-change-2.sql, instructor-profiles.sql, job-import.sql, job-region-group.sql, kakao-notify.sql, request-matching.sql, request-portal.sql, admin-instructors.sql, member-type.sql, sms-consent.sql, request-postings.sql, job-apply.sql, request-feedback.sql, request-complete-hide.sql, page-views.sql, home-ads.sql, threads-post.sql, threads-drafts.sql, notices.sql, email-verify.sql
+--   members.sql, jobs.sql, find-email.sql, instructor-requests.sql, instructor-requests-change-1.sql, today-job-count.sql, today-job-titles.sql, admins.sql, admin-job-create.sql, admin-job-edit.sql, admin-requests.sql, admin-members.sql, delete-account.sql, today-deadline-count.sql, instructor-requests-change-2.sql, instructor-profiles.sql, job-import.sql, job-region-group.sql, kakao-notify.sql, request-matching.sql, request-portal.sql, admin-instructors.sql, member-type.sql, sms-consent.sql, request-postings.sql, job-apply.sql, request-feedback.sql, request-complete-hide.sql, page-views.sql, home-ads.sql, threads-post.sql, threads-drafts.sql, notices.sql, email-verify.sql, mail-settings.sql
 -- (jobs-change-1.sql, jobs-change-2.sql 은 jobs.sql 에 이미 반영되어 있어 뺐습니다.
 --  admin-add.sql, admin-reset-password.sql 은 운영자가 그때그때 쓰는 파일이라 뺐습니다.)
 
@@ -2855,6 +2855,34 @@ create trigger on_auth_user_confirmed
   execute function public.handle_new_member();
 
 -- Supabase에게 바뀐 함수를 알리기
+notify pgrst, 'reload schema';
+
+-- ============================================================
+-- mail-settings.sql
+-- ============================================================
+
+-- 강사잇다 · 안내 메일 보내기 열쇠 (Resend API 키)를 관리자 화면에서 넣기
+-- Supabase SQL Editor 에 통째로 붙여넣고 Run 을 한 번 누릅니다. 여러 번 실행해도 괜찮습니다.
+--
+-- 왜: 공고 승인·반려 안내 메일(lib/posting-mail.ts)은 Resend 열쇠가 있어야 보냅니다.
+--     Vercel 환경 변수 RESEND_API_KEY 에 넣기 어려울 때, 관리자 화면 '메일 설정'(/admin/mail)에서 넣으면 이 표에 보관합니다.
+--     (Vercel 환경 변수가 있으면 그것을 먼저 씁니다.)
+-- 사이트 서버(service_role)만 읽고 씁니다. 회원·비회원·관리자 화면 모두 직접 읽을 수 없고, 저장한 열쇠는 화면에 다시 보이지 않습니다.
+
+create table if not exists public.mail_settings (
+  id              integer primary key default 1 check (id = 1),  -- 항상 한 줄
+  resend_api_key  text not null check (resend_api_key ~ '^re_[A-Za-z0-9_]{10,200}$'),
+  updated_at      timestamptz not null default now()
+);
+
+comment on table public.mail_settings is '안내 메일 보내기 열쇠 (Resend API 키, 관리자 화면에서 입력). 사이트 서버만 읽고 쓴다.';
+
+alter table public.mail_settings enable row level security;
+revoke all on public.mail_settings from public, anon, authenticated;
+grant all on public.mail_settings to service_role;
+-- 읽기 규칙(policy)을 하나도 만들지 않으므로 service_role 말고는 아무도 못 읽는다.
+
+-- Supabase에게 새 표가 생겼다고 알리기 (이게 없으면 'schema cache' 오류가 날 수 있음)
 notify pgrst, 'reload schema';
 
 select '설치 완료' as 결과;
