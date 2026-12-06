@@ -10,7 +10,7 @@ import { OPERATOR } from "@/lib/site";
 export const metadata: Metadata = { title: "강사잇다 활용설명서", robots: { index: false, follow: false } };
 
 /**
- * 기관 담당자 전용 · 강사잇다 활용설명서. 의뢰 → 공고 → 강사 고르기 → 확정 → 만족도까지 어떻게 쓰는지 순서대로 설명한다.
+ * 기관 담당자 전용 · 강사잇다 활용설명서. 두 가지 방법(강사잇다에 맡기기 / 공고만 올리기) → 강사 고르기 → 확정 → 만족도까지 순서대로 설명한다.
  * 비회원에게는 가입 안내, 강사 회원에게는 '기관 담당자 전용' 안내가 보인다. 내용이 바뀌면 이 파일만 고친다.
  * 휴대폰 '공유 → PDF로 저장'이나 PC '인쇄 → PDF' 로 파일처럼 보관할 수 있다.
  */
@@ -66,28 +66,36 @@ export default async function GuidePage() {
         </ol>
       </nav>
 
-      {/* 1. 한눈에 보는 흐름 */}
+      {/* 1. 두 가지 방법 */}
       <Section id={SECTIONS[0].id} n={1} title={SECTIONS[0].title}>
-        <p>강사잇다는 학교·기관이 강사를 찾는 일을 운영자가 함께 챙겨 드리는 서비스예요. 전체 흐름은 이렇게 흘러가요.</p>
-        <ol className="mt-3 flex flex-col gap-2">
-          {FLOW.map((step, i) => (
-            <li key={step.who + step.text} className="flex gap-3 rounded-control bg-bg px-4 py-3">
-              <span className="nums flex h-7 w-7 shrink-0 items-center justify-center rounded-badge bg-brand text-[13px] font-bold text-white">{i + 1}</span>
-              <span>
-                <span className={`mr-1.5 rounded-badge px-2 py-0.5 text-[11px] font-bold ${WHO_STYLE[step.who]}`}>{step.who}</span>
-                {step.text}
-              </span>
-            </li>
-          ))}
-        </ol>
-        <Tip>의뢰서 작성부터 공고 게시, 강사 추천, 연락처 전달까지 <b>모두 무료</b>예요. 강사료는 기관과 강사님이 직접 정해요.</Tip>
-        <p className="rounded-control bg-brand/8 px-4 py-3 text-[14px] leading-relaxed text-ink">
-          <b>이 과정이 복잡하게 느껴지시면 강사잇다에 문의해 주세요.</b> 대신 공고를 올리고, 맞는 강사님의 프로필을 전달해 드려요.
-          <br />
-          <a href={`mailto:${OPERATOR.email}`} className="font-semibold text-brand hover:underline">
-            {OPERATOR.email}
-          </a>
+        <p>
+          강사잇다에서 강사를 구하는 방법은 두 가지예요. <b>강사섭외</b> 메뉴 맨 위에서 고르시면 돼요. 어느 쪽이든 강사님은 강사잇다에서 직접 지원하고,
+          기관은 <b>내 의뢰</b>에서 지원자 프로필을 보고 골라요.
         </p>
+        <div className="mt-1 grid gap-3 md:grid-cols-2">
+          {WAYS.map((way) => (
+            <div key={way.title} className={`rounded-control border-2 p-4 ${way.tone}`}>
+              <p className="text-[17px] font-bold tracking-tight text-ink">{way.title}</p>
+              <p className="mt-0.5 text-[13px] font-semibold text-muted">{way.who}</p>
+              <ol className="mt-3 flex flex-col gap-2">
+                {way.steps.map((step, i) => (
+                  <li key={step} className="flex gap-2.5 text-[14px] leading-relaxed">
+                    <span className="nums flex h-6 w-6 shrink-0 items-center justify-center rounded-badge bg-white text-[12px] font-bold text-ink">{i + 1}</span>
+                    <span>{step}</span>
+                  </li>
+                ))}
+              </ol>
+              <a href={`#${way.section}`} className="mt-3 inline-block text-[14px] font-semibold text-brand hover:underline">
+                자세히 보기 ↓
+              </a>
+            </div>
+          ))}
+        </div>
+        <Tip>
+          <b>어느 쪽이 좋을까요?</b> 처음이거나 바쁘시면 <b>강사잇다에 맡기기</b>를 골라 주세요. 공고는 강사잇다가 써 드리고, 지원자가 적으면 강사님 추천도 함께 해 드려요.
+          공고 내용이 이미 정해져 있으면 <b>공고만 올리기</b>가 빨라요.
+        </Tip>
+        <Tip>공고 게시, 지원 접수, 강사 추천, 연락처 전달까지 <b>모두 무료</b>예요. 강사료는 기관과 강사님이 직접 정해요.</Tip>
       </Section>
 
       {/* 2. 회원가입 */}
@@ -110,48 +118,62 @@ export default async function GuidePage() {
         </Tip>
       </Section>
 
-      {/* 3. 의뢰하기 */}
+      {/* 3. 강사잇다에 맡기기 */}
       <Section id={SECTIONS[2].id} n={3} title={SECTIONS[2].title}>
+        <p>의뢰서만 보내 주시면 강사잇다가 모집 공고를 써서 올리고, 지원자를 모아 드려요.</p>
         <Steps
           items={[
             <>
-              메뉴의 <b>강사섭외</b>에서 의뢰서를 써요. 기관 정보, 담당자, 필요한 분야·과목, 희망 일정은 꼭 적고, 수업 대상·강사 수·예산은 적을 수 있으면 적어 주세요. 자세할수록 맞는 강사님을 빨리 찾아요.
+              메뉴의 <b>강사섭외</b> → <b>[강사잇다에 맡기기]</b>에서 의뢰서를 써요. 기관 정보, 담당자, 필요한 분야·과목, 희망 일정은 꼭 적고, 수업 대상·강사 수·예산은 적을 수 있으면
+              적어 주세요. 보내면 &lsquo;의뢰를 해주셔서 감사합니다&rsquo; 메일이 가요.
             </>,
             <>
-              보내면 운영자에게 바로 알림이 가요. 운영자는 <b>기관 대표번호나 담당자 연락처로 기관을 확인</b>한 뒤 일을 시작해요. 확인 전에는 추천 강사가 보이지 않아요.
+              운영자가 <b>기관 대표번호나 담당자 연락처로 기관을 확인</b>하고, 의뢰 내용으로 모집 공고를 써요.
             </>,
             <>
-              보낸 의뢰는 사이트 맨 아래 <b>내 의뢰</b>에서 언제든 볼 수 있어요. 홈의 「내 의뢰」 상자로도 갈 수 있어요.
+              <b>&lsquo;모집 공고를 확인해 주세요&rsquo;</b> 메일이 오면 <b>내 의뢰</b>에서 공고 내용을 확인해요.
+            </>,
+            <>
+              괜찮으면 <b>[이대로 올려 주세요]</b>를 눌러요. <b>바로 채용정보에 올라가요.</b> 고칠 곳이 있으면 <b>[고쳐 주세요]</b>에 메모를 적어 보내면, 강사잇다가 고쳐서 다시 확인
+              요청을 드려요.
+            </>,
+            <>
+              올라간 뒤 내용을 고치려면 운영자에게 알려 주세요. 강사를 다 구했으면 <b>[모집 마감]</b>을 눌러 공고를 내려요.
             </>,
           ]}
         />
+        <Tip>지원자가 적으면 운영자가 의뢰에 맞는 강사님을 찾아 <b>추천</b>도 해 드려요. 추천 강사님도 내 의뢰에 함께 보여요.</Tip>
       </Section>
 
-      {/* 4. 모집 공고 */}
+      {/* 4. 공고만 올리기 */}
       <Section id={SECTIONS[3].id} n={4} title={SECTIONS[3].title}>
-        <p>운영자 추천만 기다리지 않고, 강사잇다 공고 목록에 직접 모집 공고를 올릴 수도 있어요.</p>
+        <p>공고 내용이 정해져 있으면 직접 써서 올릴 수 있어요. 운영자가 확인한 뒤 채용정보에 올려요.</p>
         <Steps
           items={[
             <>
-              <b>내 의뢰</b> → 의뢰 열기 → <b>[공고 쓰기]</b>. 제목과 내용은 의뢰서 내용으로 미리 채워져 있어요. 지원 마감일을 고르고 필요한 부분만 고쳐요.
+              메뉴의 <b>강사섭외</b> → <b>[공고만 올리기]</b>에서 공고 제목·지원 마감일·공고 내용(지원 자격·제출 서류는 선택)과 수업·기관·담당자 정보를 적어요.
             </>,
             <>
-              <b>[검토 요청하기]</b>를 누르면 운영자가 내용을 확인해요. 승인되면 공고 목록에 바로 올라가고, 반려되면 사유를 보고 고쳐서 다시 낼 수 있어요.
+              <b>[공고 올리기 (검토 요청)]</b>을 누르면 운영자가 기관과 내용을 확인해요. 승인되면 채용정보에 올라가고 <b>&lsquo;모집 공고가 올라갔어요&rsquo;</b> 메일이 가요.
             </>,
             <>
-              공고에는 기관명·지역·일정은 나오지만 <b>담당자 이름·연락처·이메일은 나오지 않아요.</b> 지원은 강사잇다가 받아서 내 의뢰 화면으로 전달해요.
+              고칠 곳이 있으면 <b>&lsquo;모집 공고를 다시 확인해 주세요&rsquo;</b> 메일로 운영자 메모가 가요. <b>내 의뢰</b>에서 고쳐서 다시 내면 돼요.
             </>,
             <>
-              강사를 다 구했으면 <b>[모집 마감]</b>을 눌러 공고를 내려요. 승인된 뒤 내용을 고치려면 운영자에게 알려 주세요.
+              강사를 다 구했으면 <b>[모집 마감]</b>을 눌러 공고를 내려요. 올라간 뒤 내용을 고치려면 운영자에게 알려 주세요.
             </>,
           ]}
         />
+        <Tip>공고만 올리기는 운영자 추천 없이 공고로만 모집해요. 강사님 추천도 받고 싶으면 <b>강사잇다에 맡기기</b>를 골라 주세요.</Tip>
+        <p className="text-[14px] text-muted">
+          두 방법 모두 공고에는 기관명·지역·일정이 나오지만 <b>담당자 이름·연락처·이메일은 나오지 않아요.</b> 지원은 강사잇다가 받아서 내 의뢰 화면으로 전달해요.
+        </p>
       </Section>
 
       {/* 5. 강사 고르기 */}
       <Section id={SECTIONS[4].id} n={5} title={SECTIONS[4].title}>
         <p>
-          기관 확인이 끝나면 <b>내 의뢰</b>에 운영자가 추천한 강사님과 공고를 보고 직접 지원한 강사님(「직접 지원」 표시)이 한 목록으로 보여요.
+          기관 확인이 끝나면 <b>내 의뢰</b>에 공고를 보고 직접 지원한 강사님(「직접 지원」 표시)과, 강사잇다에 맡긴 경우 운영자가 추천한 강사님이 한 목록으로 보여요.
         </p>
         <Steps
           items={[
@@ -162,7 +184,7 @@ export default async function GuidePage() {
               마음에 들면 <b>[이 강사님으로 할게요]</b>. 여러 명을 고를 수 있고, 취소도 돼요. 고르면 운영자가 강사님과 일정을 맞춰요.
             </>,
             <>
-              마음에 드는 분이 없으면 <b>[다른 강사를 원해요]</b>에 원하는 조건을 한 줄 적어 보내요. 운영자가 새 강사님을 찾아 다시 추천해요.
+              마음에 드는 분이 없으면 <b>[다른 강사를 원해요]</b>에 원하는 조건을 한 줄 적어 보내요. 운영자가 새 강사님을 찾아 볼게요.
             </>,
           ]}
         />
@@ -214,7 +236,7 @@ export default async function GuidePage() {
 
       <div className="mt-6 rounded-card bg-brand/8 p-5 text-[15px] leading-relaxed text-ink md:p-6">
         <p className="font-bold">궁금한 점이 있거나 과정이 복잡하게 느껴지면 언제든 문의해 주세요.</p>
-        <p className="mt-1">의뢰서만 보내 주시면 공고 게시부터 강사 프로필 전달까지 운영자가 대신 해 드려요.</p>
+        <p className="mt-1">&lsquo;강사잇다에 맡기기&rsquo;로 의뢰서만 보내 주시면 공고 작성부터 강사 프로필 전달까지 운영자가 대신 해 드려요.</p>
         <p className="mt-2">
           운영자 이메일{" "}
           <a href={`mailto:${OPERATOR.email}`} className="font-semibold text-brand hover:underline">
@@ -222,7 +244,11 @@ export default async function GuidePage() {
           </a>
           <br />
           <Link href="/request" className="font-semibold text-brand hover:underline">
-            강사섭외 의뢰하러 가기 →
+            강사잇다에 맡기기 →
+          </Link>
+          <br />
+          <Link href="/request?type=direct" className="font-semibold text-brand hover:underline">
+            공고만 올리기 →
           </Link>
         </p>
       </div>
@@ -231,34 +257,55 @@ export default async function GuidePage() {
 }
 
 const SECTIONS = [
-  { id: "flow", title: "한눈에 보는 흐름" },
+  { id: "flow", title: "강사를 구하는 두 가지 방법" },
   { id: "signup", title: "기관 담당자로 가입하기" },
-  { id: "request", title: "강사섭외 의뢰하기" },
-  { id: "posting", title: "모집 공고 올리기" },
-  { id: "pick", title: "추천·지원 강사 보고 고르기" },
+  { id: "request", title: "강사잇다에 맡기기" },
+  { id: "posting", title: "공고만 올리기" },
+  { id: "pick", title: "지원·추천 강사 보고 고르기" },
   { id: "confirm", title: "섭외 확정과 연락처" },
   { id: "after", title: "강의가 끝난 뒤" },
   { id: "faq", title: "자주 묻는 질문" },
 ] as const;
 
-const FLOW: { who: "기관" | "운영자" | "강사"; text: string }[] = [
-  { who: "기관", text: "기관 담당자로 가입하고 강사섭외 의뢰서를 보내요." },
-  { who: "운영자", text: "기관을 확인하고, 의뢰에 맞는 강사님을 찾아 추천해요." },
-  { who: "기관", text: "원하면 모집 공고도 써요. 운영자가 검토한 뒤 공고 목록에 올려요." },
-  { who: "강사", text: "공고를 보고 프로필·강의계획서로 직접 지원해요." },
-  { who: "기관", text: "내 의뢰에서 추천·지원 강사님의 프로필을 선택해요. 다른 강사님 요청도 가능해요." },
-  { who: "운영자", text: "선택한 강사님과 일정·강사료를 맞추고 섭외를 확정해요. 이때 연락처를 알려 드려요." },
-  { who: "기관", text: "강의가 끝나면 만족도를 남겨요." },
+/** 1장: 두 가지 방법 한눈에 (강사섭외 화면의 두 칸과 같은 이름) */
+const WAYS = [
+  {
+    title: "강사잇다에 맡기기",
+    who: "의뢰서만 보내면 강사잇다가 모집해 드려요",
+    tone: "border-brand/30 bg-brand/5",
+    section: "request",
+    steps: [
+      "강사섭외에서 의뢰서를 보내요",
+      "운영자가 기관을 확인하고 모집 공고를 써요",
+      "메일이 오면 내 의뢰에서 [이대로 올려 주세요] → 채용정보에 바로 게시",
+      "강사님들이 직접 지원해요 (필요하면 운영자 추천도)",
+      "내 의뢰에서 강사님을 고르면 운영자가 섭외를 확정하고 연락처를 알려 드려요",
+    ],
+  },
+  {
+    title: "공고만 올리기",
+    who: "공고를 직접 쓰면 확인 뒤 올려 드려요",
+    tone: "border-accent/30 bg-accent/5",
+    section: "posting",
+    steps: [
+      "강사섭외 → 공고만 올리기에서 공고를 써요",
+      "운영자가 기관과 내용을 확인하고 채용정보에 올려요",
+      "강사님들이 직접 지원해요",
+      "내 의뢰에서 강사님을 고르면 운영자가 섭외를 확정하고 연락처를 알려 드려요",
+    ],
+  },
 ];
 
-const WHO_STYLE = { 기관: "bg-brand text-white", 운영자: "bg-ink text-white", 강사: "bg-accent text-white" } as const;
-
 const FAQ: { q: string; a: ReactNode }[] = [
-  { q: "비용이 드나요?", a: "아니요. 의뢰서 작성, 모집 공고 게시, 강사 추천, 연락처 전달까지 모두 무료예요. 강사료는 기관과 강사님이 직접 정해요." },
-  { q: "강사 추천까지 얼마나 걸리나요?", a: "기관 확인이 끝나면 보통 며칠 안에 첫 추천을 드려요. 일정이 급하면 의뢰서의 요청 사항에 적어 주세요." },
+  { q: "비용이 드나요?", a: "아니요. 의뢰서 작성, 모집 공고 게시, 지원 접수, 강사 추천, 연락처 전달까지 모두 무료예요. 강사료는 기관과 강사님이 직접 정해요." },
+  {
+    q: "두 방법 중 무엇을 골라야 할지 모르겠어요.",
+    a: "처음이시거나 바쁘시면 '강사잇다에 맡기기'를 골라 주세요. 공고를 대신 써 드리고 추천도 함께 해 드려요. 공고 내용이 이미 정해져 있으면 '공고만 올리기'가 빨라요.",
+  },
+  { q: "공고는 언제 올라가나요?", a: "기관 확인이 끝나면 보통 며칠 안에 올라가요. 강사잇다에 맡긴 경우에는 확인 요청 메일을 받고 [이대로 올려 주세요]를 누르는 순간 바로 올라가요. 일정이 급하면 의뢰서나 공고에 적어 주세요." },
   { q: "담당자 연락처가 강사에게 보이나요?", a: "아니요. 담당자 이름·연락처·이메일은 공고에도, 강사 화면에도 나오지 않아요. 섭외가 확정된 강사님에게만 운영자가 필요한 범위에서 연결해 드려요." },
   { q: "담당자가 바뀌면 어떻게 하나요?", a: "새 담당자가 기관 담당자로 가입한 뒤 운영자 이메일로 알려 주세요. 의뢰를 새 계정으로 옮겨 드려요." },
-  { q: "의뢰를 취소하고 싶어요.", a: "운영자 이메일로 알려 주시면 바로 정리해 드려요. 올려 둔 모집 공고는 내 의뢰에서 [모집 마감]을 누르면 바로 내려가요." },
+  { q: "의뢰를 취소하고 싶어요.", a: "운영자 이메일로 알려 주시면 바로 정리해 드려요. 올라간 모집 공고는 내 의뢰에서 [모집 마감]을 누르면 바로 내려가요." },
   { q: "문자(광고성 정보) 수신은 어떻게 끄나요?", a: "사이트 맨 아래 '문자 수신 설정'에서 언제든 켜고 끌 수 있어요." },
 ];
 
@@ -267,7 +314,7 @@ function Heading() {
     <>
       <p className="text-[13px] font-bold text-brand">기관 담당자 전용</p>
       <h1 className="mt-1 text-[26px] font-bold leading-snug tracking-tight md:text-[30px]">강사잇다 활용설명서</h1>
-      <p className="mt-1.5 text-[15px] leading-relaxed text-muted">강사섭외 의뢰부터 강사 고르기, 확정, 만족도까지 — 강사잇다를 이렇게 쓰시면 돼요.</p>
+      <p className="mt-1.5 text-[15px] leading-relaxed text-muted">강사잇다에 맡기기·공고만 올리기부터 강사 고르기, 확정, 만족도까지 — 강사잇다를 이렇게 쓰시면 돼요.</p>
     </>
   );
 }
