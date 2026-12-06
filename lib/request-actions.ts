@@ -5,7 +5,9 @@ import { redirect } from "next/navigation";
 import { after } from "next/server";
 import { phoneDigits } from "@/lib/auth-schema";
 import { sendKakaoToMe } from "@/lib/kakao";
+import { sendMail } from "@/lib/mailer";
 import { getCurrentMember, getMemberType } from "@/lib/member";
+import { requestReceivedMail } from "@/lib/request-mail";
 import { directPostingSchema, requestSchema } from "@/lib/request-schema";
 import { SITE_URL } from "@/lib/site";
 import { createClient } from "@/lib/supabase/server";
@@ -13,7 +15,8 @@ import { createClient } from "@/lib/supabase/server";
 /*
  * 강사섭외 의뢰 보내기. 로그인한 회원만 보낼 수 있다 (데이터베이스도 회원만 받는다:
  * supabase/instructor-requests-change-2.sql). 보낸 의뢰는 관리자 화면(/admin/requests)에서만 본다.
- * 저장이 끝나면 운영자 카톡으로 알림을 보낸다 (lib/kakao.ts). 알림이 실패해도 의뢰는 그대로 저장된다.
+ * 저장이 끝나면 운영자 카톡으로 알림을 보내고 (lib/kakao.ts), 담당자에게 감사·접수 안내 메일을 보낸다
+ * (lib/request-mail.ts — 활용설명서·내 의뢰 바로가기 포함, 메일 열쇠가 없으면 보내지 않음). 알림·메일이 실패해도 의뢰는 그대로 저장된다.
  */
 export async function sendRequest(input: unknown): Promise<{ ok: true } | { error: string }> {
   const parsed = requestSchema.safeParse(input);
@@ -53,7 +56,12 @@ export async function sendRequest(input: unknown): Promise<{ ok: true } | { erro
     return { error: "의뢰를 보내지 못했습니다. 잠시 뒤에 다시 시도해 주세요." };
   }
 
-  // 응답을 먼저 보내고 난 뒤에 카톡 알림을 보낸다 (의뢰 보내기 화면이 기다리지 않게)
+  // 응답을 먼저 보내고 난 뒤에 담당자 안내 메일과 카톡 알림을 보낸다 (의뢰 보내기 화면이 기다리지 않게)
+  after(async () => {
+    const mail = requestReceivedMail({ contactName: v.contactName, orgName: v.orgName, subject: v.subject, schedule: v.schedule });
+    const result = await sendMail({ to: v.contactEmail, ...mail });
+    if (result === "failed") console.error("[request] 의뢰 접수 안내 메일 실패");
+  });
   after(async () => {
     const text = [
       `[강사잇다] 새 강사섭외 의뢰`,
