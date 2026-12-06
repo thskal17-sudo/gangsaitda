@@ -29,6 +29,13 @@ const FAILED: Record<string, string> = {
   unverified: "기관 확인을 먼저 해야 승인할 수 있어요.",
 };
 
+/** 승인·반려 안내 메일 결과 (?mail=…) */
+const MAIL: Record<string, { text: string; ok: boolean }> = {
+  sent: { text: "담당자에게 안내 메일을 보냈어요.", ok: true },
+  off: { text: "안내 메일은 보내지 않았어요 (메일 보내기 설정 전: Vercel 환경 변수 RESEND_API_KEY). 담당자에게 직접 알려 주세요.", ok: false },
+  failed: { text: "안내 메일을 보내지 못했어요. 담당자에게 직접 알려 주세요.", ok: false },
+};
+
 /** 모집 공고를 처리하고 돌아왔을 때(?done=…) 띄울 안내 */
 const DONE: Record<string, string> = {
   approved: "공고를 승인해 공고 목록에 올렸어요.",
@@ -104,6 +111,12 @@ export default async function AdminRequestMatchPage({ params, searchParams }: Pa
             <Link href={`/jobs/${sp.job}`} className="ml-2 underline underline-offset-2">
               공고 보기 →
             </Link>
+          )}
+          {typeof sp.mail === "string" && MAIL[sp.mail] && (
+            <span className={`mt-1 block text-[14px] ${MAIL[sp.mail].ok ? "" : "text-warn"}`}>
+              {MAIL[sp.mail].ok ? `${request.contactEmail} ` : ""}
+              {MAIL[sp.mail].text}
+            </span>
           )}
         </p>
       )}
