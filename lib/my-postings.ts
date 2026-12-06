@@ -7,7 +7,8 @@ import { createClient } from "@/lib/supabase/server";
  * (supabase/request-postings.sql 의 my_posting). 쓰기는 lib/my-posting-actions.ts.
  */
 
-export const POSTING_STATUSES = ["검토 중", "승인", "반려"] as const;
+/** 검토 중·승인·반려: 기관이 쓴 공고 / 기관 확인 중·수정 요청: 강사잇다가 쓴 의뢰 공고 (supabase/request-posting-draft.sql) */
+export const POSTING_STATUSES = ["검토 중", "승인", "반려", "기관 확인 중", "수정 요청"] as const;
 export type PostingStatus = (typeof POSTING_STATUSES)[number];
 
 export function isPostingStatus(value: unknown): value is PostingStatus {
@@ -27,6 +28,8 @@ export type MyPosting = {
   reviewedDate?: string;
   /** 담당자가 모집을 마감했다 */
   closed: boolean;
+  /** 누가 썼나: 기관(운영자 승인) / 운영자(기관이 확인하면 자동 게시) */
+  writtenBy: "기관" | "운영자";
 };
 
 type Row = {
@@ -41,6 +44,8 @@ type Row = {
   submitted_at: string;
   reviewed_at: string | null;
   closed_at: string | null;
+  /** request-posting-draft.sql 실행 전에는 없음 */
+  written_by?: string | null;
 };
 
 /** 내 의뢰의 모집 공고. 아직 안 썼거나 내 의뢰가 아니면 null */
@@ -65,5 +70,6 @@ export async function getMyPosting(requestId: string): Promise<MyPosting | null>
     submittedDate: seoulDateOf(row.submitted_at),
     reviewedDate: row.reviewed_at ? seoulDateOf(row.reviewed_at) : undefined,
     closed: row.closed_at !== null,
+    writtenBy: row.written_by === "운영자" ? "운영자" : "기관",
   };
 }

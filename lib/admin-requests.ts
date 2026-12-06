@@ -237,7 +237,13 @@ export async function getPlanFileUrl(requestId: string, matchId: string, kind: "
 
 /* ---- 기관이 낸 강사 모집 공고 (supabase/request-postings.sql) ---------------------------- */
 
-export type PostingStatus = "검토 중" | "승인" | "반려";
+/**
+ * 검토 중·승인·반려: 기관이 쓴 공고 (운영자가 승인·반려)
+ * 기관 확인 중·수정 요청: 의뢰의 공고를 운영자가 쓴 것 (기관이 [이대로 올려 주세요]·[고쳐 주세요], supabase/request-posting-draft.sql)
+ */
+export const ADMIN_POSTING_STATUSES = ["검토 중", "승인", "반려", "기관 확인 중", "수정 요청"] as const;
+export type PostingStatus = (typeof ADMIN_POSTING_STATUSES)[number];
+const toPostingStatus = (v: string): PostingStatus => ((ADMIN_POSTING_STATUSES as readonly string[]).includes(v) ? (v as PostingStatus) : "검토 중");
 
 export type AdminPosting = {
   title: string;
@@ -254,6 +260,8 @@ export type AdminPosting = {
   reviewedDate?: string;
   /** 담당자가 모집을 마감했다 (공고는 숨겨짐) */
   closed: boolean;
+  /** 누가 썼나: 기관(운영자 승인) / 운영자(기관 확인 뒤 자동 게시) */
+  writtenBy: "기관" | "운영자";
 };
 
 type PostingRow = {
@@ -269,9 +277,12 @@ type PostingRow = {
   submitted_at: string;
   reviewed_at: string | null;
   closed_at: string | null;
+  /** request-posting-draft.sql 실행 전에는 없음 */
+  written_by?: string | null;
 };
 
-const POSTING_COLUMNS = "request_id, title, deadline, description, qualifications, documents, status, review_note, job_id, submitted_at, reviewed_at, closed_at";
+// '*': written_by 칸은 request-posting-draft.sql 을 실행해야 생기므로, 실행 전에도 오류 없이 읽히게 칸을 모두 읽는다.
+const POSTING_COLUMNS = "*";
 
 function toPosting(row: PostingRow): AdminPosting {
   return {
@@ -280,12 +291,13 @@ function toPosting(row: PostingRow): AdminPosting {
     description: row.description,
     qualifications: row.qualifications?.trim() || undefined,
     documents: row.documents?.trim() || undefined,
-    status: row.status === "승인" || row.status === "반려" ? row.status : "검토 중",
+    status: toPostingStatus(row.status),
     reviewNote: row.review_note?.trim() || undefined,
     jobId: row.job_id === null ? undefined : String(row.job_id),
     submittedDate: seoulDateOf(row.submitted_at),
     reviewedDate: row.reviewed_at ? seoulDateOf(row.reviewed_at) : undefined,
     closed: row.closed_at !== null,
+    writtenBy: row.written_by === "운영자" ? "운영자" : "기관",
   };
 }
 
@@ -306,7 +318,7 @@ export async function getPostingStatuses(): Promise<Map<string, Pick<AdminPostin
   const map = new Map<string, Pick<AdminPosting, "status" | "closed">>();
   for (const r of data as Pick<PostingRow, "request_id" | "status" | "closed_at">[]) {
     map.set(String(r.request_id), {
-      status: r.status === "승인" || r.status === "반려" ? r.status : "검토 중",
+      status: toPostingStatus(r.status),
       closed: r.closed_at !== null,
     });
   }

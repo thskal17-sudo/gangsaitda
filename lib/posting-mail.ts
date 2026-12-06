@@ -79,3 +79,27 @@ export function rejectedMail(info: Info, note: string) {
     text: `${info.contactName} 님, 안녕하세요.\n${info.orgName}에서 보내 주신 강사 모집 공고를 검토했는데, 아래 내용을 고쳐 주시면 바로 올려 드릴게요.\n\n공고: ${info.title}\n운영자 메모: ${note}\n\n고쳐서 다시 내기: ${editUrl}\n문의: ${OPERATOR.email}`,
   };
 }
+
+/** 의뢰: 강사잇다가 쓴 모집 공고를 기관에 확인 요청 ([이대로 올려 주세요] / [고쳐 주세요]) */
+export function draftReadyMail(info: Info, deadline: string) {
+  const checkUrl = `${SITE_URL}/account/requests/${info.requestId}`;
+  const name = escapeHtml(info.contactName);
+  return {
+    subject: `[강사잇다] 모집 공고를 확인해 주세요 - ${info.title}`.slice(0, 150),
+    html: layout(
+      "모집 공고를 확인해 주세요",
+      `<p style="margin:0 0 20px;font-size:15px;line-height:1.6;color:#6B7684">
+    ${name} 님, 안녕하세요. ${escapeHtml(info.orgName)}에서 맡겨 주신 의뢰로 강사잇다가 모집 공고를 써 두었어요.
+    내용을 보시고 <b style="color:#191F28">[이대로 올려 주세요]</b>를 누르시면 바로 채용정보에 올라가요.
+  </p>
+  ${titleBox(info.title)}
+  <p style="margin:0 0 24px;font-size:14px;line-height:1.6;color:#6B7684">지원 마감일: <b style="color:#191F28">${escapeHtml(deadline)}</b></p>
+  <a href="${checkUrl}" style="${BUTTON}">공고 확인하러 가기</a>
+  <p style="margin:24px 0 0;font-size:13px;line-height:1.6;color:#6B7684">
+    고칠 곳이 있으면 같은 화면에서 [고쳐 주세요]를 누르고 적어 주세요. 강사잇다가 고쳐서 다시 보내 드려요.<br>
+    로그인한 뒤 볼 수 있어요. 궁금한 점은 이 메일에 답장해 주세요.
+  </p>`,
+    ),
+    text: `${info.contactName} 님, 안녕하세요.\n${info.orgName}에서 맡겨 주신 의뢰로 강사잇다가 모집 공고를 써 두었어요.\n내용을 보시고 [이대로 올려 주세요]를 누르시면 바로 채용정보에 올라가요.\n\n공고: ${info.title}\n지원 마감일: ${deadline}\n공고 확인하러 가기: ${checkUrl}\n\n고칠 곳이 있으면 [고쳐 주세요]를 누르고 적어 주세요.\n문의: ${OPERATOR.email}`,
+  };
+}

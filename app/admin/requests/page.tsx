@@ -32,6 +32,8 @@ export default async function AdminRequestsPage({ searchParams }: PageProps<"/ad
   const today = todayInSeoul();
   const [requests, matchCounts, postings, feedbacks] = await Promise.all([getAllRequests(), getMatchCounts(), getPostingStatuses(), getFeedbacks()]);
   const reviewCount = [...postings.values()].filter((p) => p.status === "검토 중").length;
+  // 의뢰 공고를 기관이 '고쳐 주세요'로 돌려보낸 것 (운영자가 고쳐서 다시 보내야 함)
+  const changeCount = [...postings.values()].filter((p) => p.status === "수정 요청").length;
   const kindById = new Map(requests.map((r) => [r.id, r.kind]));
   const kindOf = (id: string): Kind => (kindById.get(id) === "직접" ? "posting" : "offer");
   const ofKind = kind ? requests.filter((r) => kindOf(r.id) === kind) : requests;
@@ -81,6 +83,13 @@ export default async function AdminRequestsPage({ searchParams }: PageProps<"/ad
             &lsquo;공고만 올리기&rsquo;만 보기
           </Link>{" "}
           → &lsquo;공고 검토 요청&rsquo; 표시가 붙은 의뢰의 &lsquo;추천 강사 관리&rsquo;에서 승인하거나 반려해 주세요.
+        </p>
+      )}
+
+      {changeCount > 0 && (
+        <p role="status" className="mt-4 rounded-card bg-accent/10 px-5 py-4 text-[15px] font-semibold text-accent">
+          기관이 고쳐 달라고 한 의뢰 공고가 <span className="nums">{changeCount}</span>건 있어요. &lsquo;공고 수정 요청&rsquo; 표시가 붙은 의뢰의
+          &lsquo;추천 강사 관리&rsquo;에서 메모를 보고 고쳐서 다시 보내 주세요.
         </p>
       )}
 
