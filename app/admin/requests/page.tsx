@@ -11,27 +11,54 @@ import { REQUEST_STATUSES, type RequestStatus, isRequestStatus } from "@/lib/req
 
 export const metadata: Metadata = { title: "강사섭외 의뢰", robots: { index: false, follow: false } };
 
-/** 관리자 · 강사섭외 의뢰. 기관이 보낸 의뢰를 보고 처리 상태를 바꾼다. */
+/**
+ * 기관이 보낸 것의 종류. 모집 공고는 늘 의뢰에서 쓰므로, 의뢰에 공고가 붙어 있는지로 나눈다.
+ * - 섭외 요청: 의뢰만 (운영자가 강사를 골라 추천)
+ * - 공고 요청: 의뢰 + 담당자가 쓴 모집 공고 (검토 중·게시 중·마감·반려 모두)
+ */
+const KINDS = { offer: "섭외 요청", posting: "공고 요청" } as const;
+type Kind = keyof typeof KINDS;
+const isKind = (v: unknown): v is Kind => v === "offer" || v === "posting";
+
+/** 관리자 · 강사섭외 의뢰. 기관이 보낸 의뢰를 보고 처리 상태를 바꾼다. '섭외 요청 / 공고 요청'으로 나눠 볼 수 있다. */
 export default async function AdminRequestsPage({ searchParams }: PageProps<"/admin/requests">) {
   await connection();
   if (!(await checkAdmin("/admin/requests"))) return <NotAdminCard />;
 
   const params = await searchParams;
   const filter = isRequestStatus(params.status) ? params.status : null;
+  const kind = isKind(params.kind) ? params.kind : null;
 
   const today = todayInSeoul();
   const [requests, matchCounts, postings, feedbacks] = await Promise.all([getAllRequests(), getMatchCounts(), getPostingStatuses(), getFeedbacks()]);
   const reviewCount = [...postings.values()].filter((p) => p.status === "검토 중").length;
-  const shown = filter ? requests.filter((r) => r.status === filter) : requests;
+  const kindOf = (id: string): Kind => (postings.has(id) ? "posting" : "offer");
+  const ofKind = kind ? requests.filter((r) => kindOf(r.id) === kind) : requests;
+  const shown = filter ? ofKind.filter((r) => r.status === filter) : ofKind;
   const count = (s: RequestStatus) => requests.filter((r) => r.status === s).length;
 
+  // 종류(kind)와 처리 상태(status)는 서로 유지된다
+  const href = (k: Kind | null, s: RequestStatus | null) => {
+    const sp = new URLSearchParams();
+    if (k) sp.set("kind", k);
+    if (s) sp.set("status", s);
+    const q = sp.toString();
+    return q ? `/admin/requests?${q}` : "/admin/requests";
+  };
+  const kindTabs: { label: string; count: number; href: string; active: boolean; tone?: string }[] = [
+    { label: "전체", count: requests.length, href: href(null, filter), active: kind === null },
+    { label: KINDS.offer, count: requests.filter((r) => kindOf(r.id) === "offer").length, href: href("offer", filter), active: kind === "offer" },
+    {
+      label: KINDS.posting,
+      count: requests.filter((r) => kindOf(r.id) === "posting").length,
+      href: href("posting", filter),
+      active: kind === "posting",
+      tone: "accent",
+    },
+  ];
   const chips: { label: string; href: string; active: boolean }[] = [
-    { label: "전체", href: "/admin/requests", active: filter === null },
-    ...REQUEST_STATUSES.map((s) => ({
-      label: s,
-      href: `/admin/requests?status=${encodeURIComponent(s)}`,
-      active: filter === s,
-    })),
+    { label: "모든 상태", href: href(kind, null), active: filter === null },
+    ...REQUEST_STATUSES.map((s) => ({ label: s, href: href(kind, s), active: filter === s })),
   ];
 
   return (
@@ -48,7 +75,11 @@ export default async function AdminRequestsPage({ searchParams }: PageProps<"/ad
       )}
       {reviewCount > 0 && (
         <p role="status" className="mt-4 rounded-card bg-accent/10 px-5 py-4 text-[15px] font-semibold text-accent">
-          기관이 낸 모집 공고 <span className="nums">{reviewCount}</span>건이 검토를 기다려요. 아래 &lsquo;공고 검토 요청&rsquo; 표시가 붙은 의뢰의 &lsquo;추천 강사 관리&rsquo;에서 승인하거나 반려해 주세요.
+          기관이 낸 모집 공고 <span className="nums">{reviewCount}</span>건이 검토를 기다려요.{" "}
+          <Link href={href("posting", null)} className="underline underline-offset-2">
+            &lsquo;공고 요청&rsquo;만 보기
+          </Link>{" "}
+          → &lsquo;공고 검토 요청&rsquo; 표시가 붙은 의뢰의 &lsquo;추천 강사 관리&rsquo;에서 승인하거나 반려해 주세요.
         </p>
       )}
 
@@ -64,7 +95,37 @@ export default async function AdminRequestsPage({ searchParams }: PageProps<"/ad
         ))}
       </dl>
 
-      <div className="-mx-4 mt-6 flex gap-2 overflow-x-auto px-4 md:mx-0 md:px-0">
+      {/* 종류: 전체 · 섭외 요청 · 공고 요청 (밑줄 탭) */}
+      <nav aria-label="의뢰 종류" className="mt-6 flex gap-1 border-b border-line">
+        {kindTabs.map((t) => (
+          <Link
+            key={t.label}
+            href={t.href}
+            aria-current={t.active ? "page" : undefined}
+            className={`-mb-px flex h-12 items-center gap-1.5 border-b-2 px-3 text-[16px] font-bold transition-colors md:px-4 ${
+              t.active ? "border-ink text-ink" : "border-transparent text-muted hover:text-ink"
+            }`}
+          >
+            {t.label}
+            <span
+              className={`nums rounded-badge px-2 py-0.5 text-[12px] font-semibold ${
+                t.tone === "accent" && t.count > 0 ? "bg-accent/10 text-accent" : "bg-bg text-muted"
+              }`}
+            >
+              {t.count}
+            </span>
+          </Link>
+        ))}
+      </nav>
+      <p className="mt-2 text-[13px] text-muted">
+        {kind === "posting"
+          ? "공고 요청: 기관 담당자가 의뢰에서 강사 모집 공고까지 쓴 것. 공고를 검토해 채용정보에 올려 주세요."
+          : kind === "offer"
+            ? "섭외 요청: 의뢰만 보낸 것. 운영자가 강사를 골라 추천해 주세요."
+            : "섭외 요청은 운영자가 강사를 추천하고, 공고 요청은 기관이 쓴 모집 공고를 검토해 올려요."}
+      </p>
+
+      <div className="-mx-4 mt-4 flex gap-2 overflow-x-auto px-4 md:mx-0 md:px-0">
         {chips.map((c) => (
           <Link
             key={c.label}
@@ -85,7 +146,7 @@ export default async function AdminRequestsPage({ searchParams }: PageProps<"/ad
 
       {shown.length === 0 ? (
         <p className="mt-3 rounded-card bg-white p-5 text-center text-sm text-muted">
-          {filter ? `'${filter}' 상태인 의뢰가 없어요.` : "아직 받은 의뢰가 없어요."}
+          {filter || kind ? `조건에 맞는 의뢰가 없어요.` : "아직 받은 의뢰가 없어요."}
         </p>
       ) : (
         <ul className="mt-3 flex flex-col gap-3">
@@ -93,7 +154,7 @@ export default async function AdminRequestsPage({ searchParams }: PageProps<"/ad
             const m = matchCounts.get(r.id);
             const posting = postings.get(r.id);
             return (
-              <RequestCard key={r.id} request={r} today={today} posting={posting} feedback={feedbacks.get(r.id)}>
+              <RequestCard key={r.id} request={r} today={today} posting={posting} feedback={feedbacks.get(r.id)} showKind>
                 <div className="mt-4 flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
                   <div className="md:w-[360px]">
                     <RequestStatusButtons id={r.id} status={r.status} />
