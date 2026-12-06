@@ -161,7 +161,7 @@ function Sent({ onAgain }: { onAgain: () => void }) {
       <p className="mt-2 text-[15px] leading-relaxed text-muted">
         내용을 확인한 뒤 담당자 연락처로 연락드리겠습니다.
         <br />
-        &lsquo;내 의뢰&rsquo;에서 모집 공고를 쓰면 일정이 맞는 강사님들이 직접 지원해요.
+        강사잇다가 모집 공고를 써서 확인 요청을 드릴게요. 확인해 주시면 바로 채용정보에 올라가요.
       </p>
       <p className="mt-2 text-[14px] leading-relaxed text-muted">
         적어 주신 이메일로 접수 안내와{" "}

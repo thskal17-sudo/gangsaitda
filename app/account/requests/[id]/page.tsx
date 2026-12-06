@@ -3,7 +3,7 @@ import Link from "next/link";
 import { connection } from "next/server";
 import { redirect } from "next/navigation";
 import FeedbackForm from "@/components/feedback-form";
-import { ChooseButton, ClosePostingButton, MoreForm } from "@/components/my-request-buttons";
+import { ChooseButton, ClosePostingButton, DraftConfirmButtons, MoreForm } from "@/components/my-request-buttons";
 import NotFoundCard from "@/components/not-found-card";
 import { formatPhone } from "@/lib/admin-requests";
 import { formatKoreanDate } from "@/lib/date";
@@ -24,6 +24,12 @@ const NOTICES: Record<string, { ok: boolean; text: string }> = {
   "failed=more": { ok: false, text: "요청을 보내지 못했어요. 잠시 뒤에 다시 시도해 주세요." },
   "done=posting": { ok: true, text: "모집 공고를 냈어요. 운영자가 검토한 뒤 공고 목록에 올려 드릴게요." },
   "done=closed": { ok: true, text: "모집을 마감했어요. 공고가 목록에서 내려갔어요." },
+  "done=published": { ok: true, text: "공고가 채용정보에 올라갔어요. 강사님들이 지원하면 이 화면에 보여요." },
+  "done=change": { ok: true, text: "고칠 내용을 강사잇다에 전했어요. 고쳐서 다시 확인 요청을 보내 드릴게요." },
+  "failed=approve": { ok: false, text: "공고를 올리지 못했어요. 잠시 뒤에 다시 시도해 주세요." },
+  "failed=approve-state": { ok: false, text: "지금은 올릴 수 없는 상태예요 (마감일이 지났거나 이미 처리됨). 화면을 새로고침하거나 [고쳐 주세요]로 알려 주세요." },
+  "failed=change-note": { ok: false, text: "고칠 내용을 적어 주세요." },
+  "failed=change": { ok: false, text: "보내지 못했어요. 잠시 뒤에 다시 시도해 주세요." },
   "failed=close": { ok: false, text: "모집을 마감하지 못했어요. 잠시 뒤에 다시 시도해 주세요." },
   "done=feedback": { ok: true, text: "만족도를 남겨 주셔서 고마워요. 운영자만 보고, 더 나은 강사님을 찾는 데 써요." },
   "failed=feedback": { ok: false, text: "만족도를 저장하지 못했어요. 별점을 고른 뒤 다시 시도해 주세요." },
@@ -134,7 +140,7 @@ export default async function MyRequestPage({ params, searchParams }: PageProps<
       )}
       {done && <FeedbackCard requestId={request.id} feedback={feedback} />}
 
-      <PostingCard requestId={request.id} posting={posting} />
+      <PostingCard requestId={request.id} posting={posting} kind={request.kind} />
 
       {done ? null : !request.verified ? (
         <div className="mt-4 rounded-card bg-white p-6 text-center">
@@ -205,9 +211,64 @@ function FeedbackCard({ requestId, feedback }: { requestId: string; feedback: My
 }
 
 /** 강사 모집 공고 칸: 아직 안 썼으면 쓰기 안내, 썼으면 검토 상태와 할 수 있는 일 */
-function PostingCard({ requestId, posting }: { requestId: string; posting: MyPosting | null }) {
+function PostingCard({ requestId, posting, kind }: { requestId: string; posting: MyPosting | null; kind: "의뢰" | "직접" }) {
   const writeHref = `/account/requests/${requestId}/posting`;
   const linkClass = "flex h-11 items-center justify-center rounded-control px-4 text-[14px] font-semibold transition-colors";
+
+  // 의뢰: 공고는 강사잇다가 써서 확인 요청을 보낸다 (기관이 직접 쓰지 않음)
+  if (!posting && kind === "의뢰") {
+    return (
+      <div className="mt-4 rounded-card bg-white p-5 md:p-6">
+        <h2 className="text-[17px] font-bold text-ink">강사잇다가 모집 공고를 준비하고 있어요</h2>
+        <p className="mt-1 text-[14px] leading-relaxed text-muted">
+          다 쓰면 이메일과 이 화면으로 확인 요청을 드려요. 확인해 주시면 바로 채용정보에 올라가고, 일정이 맞는 강사님들이 직접 지원해요.
+        </p>
+      </div>
+    );
+  }
+
+  // 의뢰: 강사잇다가 쓴 공고 확인 (이대로 올려 주세요 / 고쳐 주세요)
+  if (posting && (posting.status === "기관 확인 중" || posting.status === "수정 요청")) {
+    const waiting = posting.status === "수정 요청";
+    return (
+      <div className={`mt-4 rounded-card bg-white p-5 md:p-6 ${waiting ? "" : "ring-2 ring-brand"}`}>
+        <div className="flex flex-wrap items-center gap-2">
+          <h2 className="text-[17px] font-bold text-ink">{waiting ? "강사 모집 공고" : "모집 공고를 확인해 주세요"}</h2>
+          <span className={`rounded-badge px-2.5 py-0.5 text-[12px] font-semibold ${waiting ? "bg-bg text-muted" : "bg-brand text-white"}`}>
+            {waiting ? "강사잇다가 고치고 있어요" : "확인 필요"}
+          </span>
+        </div>
+        <p className="mt-1 text-[14px] leading-relaxed text-muted">
+          {waiting
+            ? "보내 주신 메모대로 고쳐서 다시 확인 요청을 드릴게요."
+            : "강사잇다가 의뢰 내용으로 쓴 공고예요. [이대로 올려 주세요]를 누르면 바로 채용정보에 올라가요."}
+        </p>
+        {waiting && posting.reviewNote && (
+          <p className="mt-3 rounded-control bg-bg px-4 py-3 text-[14px] leading-relaxed whitespace-pre-line text-ink">
+            <b>보낸 메모:</b> {posting.reviewNote}
+          </p>
+        )}
+        <div className="mt-3 rounded-control bg-bg p-4 text-[14px] leading-relaxed text-ink">
+          <p className="text-[16px] font-bold">{posting.values.title}</p>
+          <p className="nums mt-1 text-muted">지원 마감 {formatKoreanDate(posting.values.deadline)} · 기관명·지역·일정·대상·인원은 의뢰서 내용이 함께 올라가요</p>
+          <p className="mt-3 whitespace-pre-line">{posting.values.description}</p>
+          {posting.values.qualifications && (
+            <p className="mt-3 whitespace-pre-line">
+              <b>지원 자격</b>
+              <br />
+              {posting.values.qualifications}
+            </p>
+          )}
+          {posting.values.documents && (
+            <p className="mt-3">
+              <b>제출 서류</b> {posting.values.documents}
+            </p>
+          )}
+        </div>
+        {!waiting && <DraftConfirmButtons requestId={requestId} />}
+      </div>
+    );
+  }
 
   if (!posting) {
     return (
@@ -269,7 +330,7 @@ function PostingCard({ requestId, posting }: { requestId: string; posting: MyPos
             <ClosePostingButton requestId={requestId} />
           </>
         )}
-        {posting.status !== "승인" && (
+        {posting.status !== "승인" && posting.writtenBy === "기관" && (
           <Link href={writeHref} className={`${linkClass} bg-brand text-white hover:bg-brand/90`}>
             {posting.status === "반려" ? "고쳐서 다시 내기" : "내용 고치기"}
           </Link>

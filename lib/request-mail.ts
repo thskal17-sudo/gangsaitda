@@ -3,7 +3,7 @@ import { OPERATOR, SITE_URL } from "@/lib/site";
 
 /*
  * 기관이 강사섭외 의뢰를 보내면 담당자에게 가는 감사·접수 안내 메일 (lib/request-actions.ts).
- * 운영자 추천보다 '모집 공고 → 강사가 직접 지원'을 먼저 안내한다 (추천한 강사는 일정이 안 맞을 수 있지만,
+ * 강사잇다가 공고를 써서 기관 확인 뒤 게시 → 강사가 직접 지원하는 흐름을 안내한다 (추천한 강사는 일정이 안 맞을 수 있지만,
  * 공고를 보고 지원한 강사는 그 일정에 가능한 분이라서). 내 의뢰(/account/requests)·활용설명서(/guide) 바로가기를 담는다.
  * 모양은 다른 안내 메일(lib/posting-mail.ts)과 같다.
  */
@@ -18,12 +18,12 @@ type Info = {
 const BUTTON =
   "display:inline-block;padding:16px 28px;border-radius:14px;background:#173072;color:#ffffff;font-size:16px;font-weight:700;text-decoration:none";
 
-/** 다음 순서: 모집 공고 → 강사 직접 지원 → 선택·확정 */
+/** 다음 순서: 강사잇다가 공고 작성 → 기관 확인(자동 게시) → 강사 직접 지원 → 선택·확정 */
 const NEXT_STEPS = [
-  "강사잇다 <b>마이페이지 → 내 의뢰</b>에서 이 의뢰의 <b>모집 공고</b>를 써 주세요. 의뢰 내용이 미리 채워져 있어 고치기만 하면 돼요.",
-  "운영자가 기관과 공고 내용을 확인한 뒤 강사잇다 <b>채용정보</b>에 올려요.",
-  "공고를 본 강사님들이 프로필·강의계획서로 <b>직접 지원</b>해요. 일정이 되는 강사님만 지원하니 바로 고르실 수 있어요.",
-  "내 의뢰에서 지원한 강사님의 프로필을 보고 선택하면, 운영자가 일정·강사료를 맞춰 섭외를 확정하고 연락처를 알려 드려요.",
+  "운영자가 기관을 확인하고, 의뢰 내용으로 <b>모집 공고</b>를 써요.",
+  "이메일로 &lsquo;모집 공고를 확인해 주세요&rsquo; 요청을 드려요. <b>마이페이지 → 내 의뢰</b>에서 [이대로 올려 주세요]를 누르면 채용정보에 바로 올라가요.",
+  "공고를 본 강사님들이 프로필·강의계획서로 <b>직접 지원</b>해요. 일정이 되는 강사님만 지원하니 바로 고르실 수 있어요. 필요하면 강사잇다가 강사님을 추천해 드려요.",
+  "내 의뢰에서 강사님의 프로필을 보고 선택하면, 운영자가 일정·강사료를 맞춰 섭외를 확정하고 연락처를 알려 드려요.",
 ];
 
 export function requestReceivedMail(info: Info) {
@@ -39,7 +39,7 @@ export function requestReceivedMail(info: Info) {
   <h1 style="margin:0 0 12px;font-size:22px;font-weight:700">의뢰를 해주셔서 감사합니다</h1>
   <p style="margin:0 0 20px;font-size:15px;line-height:1.6;color:#6B7684">
     ${escapeHtml(info.contactName)} 님, 강사잇다에 강사섭외를 의뢰해 주셔서 감사합니다.
-    의뢰 내용으로 <b style="color:#191F28">모집 공고</b>를 올리면 일정이 맞는 강사님들이 <b style="color:#191F28">직접 지원</b>해요.
+    의뢰 내용으로 강사잇다가 <b style="color:#191F28">모집 공고</b>를 써서 확인 요청을 드릴게요. 확인해 주시면 바로 채용정보에 올라가고, 일정이 맞는 강사님들이 <b style="color:#191F28">직접 지원</b>해요.
   </p>
   <table style="margin:0 0 24px;width:100%;padding:14px 16px;border-radius:14px;background:#F2F4F6;font-size:14px;line-height:1.5;border-collapse:separate">
     ${row("기관", info.orgName)}
@@ -50,7 +50,7 @@ export function requestReceivedMail(info: Info) {
   <ol style="margin:0 0 24px;padding-left:20px;font-size:14px;line-height:1.7;color:#191F28">
     ${NEXT_STEPS.map((s) => `<li style="margin-bottom:4px">${s}</li>`).join("\n    ")}
   </ol>
-  <a href="${requestsUrl}" style="${BUTTON}">모집 공고 쓰러 가기</a>
+  <a href="${requestsUrl}" style="${BUTTON}">내 의뢰 보기</a>
   <p style="margin:16px 0 0;font-size:14px;line-height:1.6">
     <a href="${guideUrl}" style="color:#173072;font-weight:600">강사잇다 활용설명서 보기 →</a>
   </p>
@@ -64,16 +64,16 @@ export function requestReceivedMail(info: Info) {
 
   const text = [
     `${info.contactName} 님, 강사잇다에 강사섭외를 의뢰해 주셔서 감사합니다.`,
-    "의뢰 내용으로 모집 공고를 올리면 일정이 맞는 강사님들이 직접 지원해요.",
+    "의뢰 내용으로 강사잇다가 모집 공고를 써서 확인 요청을 드릴게요. 확인해 주시면 바로 채용정보에 올라가고, 일정이 맞는 강사님들이 직접 지원해요.",
     "",
     `기관: ${info.orgName}`,
     `분야: ${info.subject}`,
     `일정: ${info.schedule}`,
     "",
     "앞으로 이렇게 진행돼요",
-    ...NEXT_STEPS.map((s, i) => `${i + 1}. ${s.replace(/<[^>]+>/g, "")}`),
+    ...NEXT_STEPS.map((s, i) => `${i + 1}. ${s.replace(/<[^>]+>/g, "").replace(/&lsquo;|&rsquo;/g, "'")}`),
     "",
-    `모집 공고 쓰러 가기 (내 의뢰): ${requestsUrl}`,
+    `내 의뢰: ${requestsUrl}`,
     `강사잇다 활용설명서: ${guideUrl}`,
     `문의: ${OPERATOR.email}`,
   ].join("\n");

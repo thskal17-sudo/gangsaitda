@@ -41,6 +41,8 @@ export default async function PostingPage({ params }: PageProps<"/account/reques
   }
   const posting = await getMyPosting(request.id);
   if (posting?.status === "승인") redirect(`/account/requests/${request.id}`);
+  // 의뢰는 강사잇다가 공고를 써서 확인 요청을 보낸다. 기관이 직접 쓰는 건 예전에 써 둔 공고를 고칠 때만.
+  if (posting?.writtenBy === "운영자" || (request.kind === "의뢰" && !posting)) redirect(`/account/requests/${request.id}`);
 
   return (
     <section className="mx-auto w-full max-w-[720px]">
