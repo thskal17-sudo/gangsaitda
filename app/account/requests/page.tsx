@@ -114,11 +114,11 @@ function RequestLink({ request: r }: { request: MyRequest }) {
   );
 }
 
-/** 직접 구인 / 의뢰 표시 */
+/** 공고만 올리기 / 의뢰 표시 */
 function KindBadge({ kind }: { kind: MyRequest["kind"] }) {
   return (
     <span className={`rounded-badge px-2.5 py-0.5 text-[12px] font-semibold ${kind === "직접" ? "bg-accent/10 text-accent" : "bg-brand/8 text-brand"}`}>
-      {kind === "직접" ? "직접 구인" : "의뢰"}
+      {kind === "직접" ? "공고만 올리기" : "의뢰"}
     </span>
   );
 }

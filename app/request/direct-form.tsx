@@ -30,7 +30,7 @@ const EMPTY: Partial<DirectPostingInput> = {
 };
 
 /**
- * 기관 '직접 구인': 의뢰 없이 바로 모집 공고 쓰기 (강사섭외 화면 '직접 모집 공고 올리기').
+ * 기관 '공고만 올리기': 의뢰 없이 모집 공고만 올리기 (강사섭외 화면 '공고만 올리기').
  * 저장하면 운영자 검토 → 승인되면 채용정보에 게시 → 강사가 강사잇다에서 지원 → '내 의뢰'에서 지원자 확인.
  */
 export default function DirectPostingForm() {
@@ -162,7 +162,7 @@ export default function DirectPostingForm() {
 
       <PrivacyConsent terms={REQUEST_TERMS} error={errors.privacyAgreed?.message} {...register("privacyAgreed")} />
       <FormError message={serverError} />
-      <SubmitButton pending={isSubmitting || isSubmitSuccessful}>모집 공고 올리기 (검토 요청)</SubmitButton>
+      <SubmitButton pending={isSubmitting || isSubmitSuccessful}>공고 올리기 (검토 요청)</SubmitButton>
     </form>
   );
 }

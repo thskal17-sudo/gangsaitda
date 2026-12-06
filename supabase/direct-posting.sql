@@ -1,4 +1,4 @@
--- 강사잇다 · 기관 '직접 구인': 의뢰 없이 바로 모집 공고 올리기 (운영자 승인 뒤 게시)
+-- 강사잇다 · 기관 '공고만 올리기' (예전 이름 '직접 구인'): 의뢰 없이 모집 공고만 올리기 (운영자 승인 뒤 게시)
 -- request-postings.sql, request-feedback.sql, member-type.sql 을 먼저 실행한 뒤, Supabase SQL Editor 에 붙여넣고 Run 을 한 번 누릅니다.
 -- 여러 번 실행해도 괜찮습니다.
 --
