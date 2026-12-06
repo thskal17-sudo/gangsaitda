@@ -7,12 +7,15 @@ import { redirect } from "next/navigation";
 import {
   type AuthResult,
   deleteAccountSchema,
+  emailCodeSchema,
   findEmailSchema,
   loginSchema,
   newPasswordSchema,
   phoneDigits,
+  resendCodeSchema,
   resetRequestSchema,
   signupSchema,
+  type VerifyNeeded,
 } from "@/lib/auth-schema";
 import { NEW_PASSWORD_PATH, RECOVERY_COOKIE, type RecoveryToken } from "@/lib/recovery";
 import { removeAllMemberFiles } from "@/lib/profile";
@@ -25,7 +28,11 @@ import { createClient } from "@/lib/supabase/server";
  * 화면에서 이미 입력을 확인했더라도, 화면을 거치지 않고 들어오는 요청이 있을 수 있어 여기서 다시 확인한다.
  */
 
-export async function signup(input: unknown, next: unknown): Promise<AuthResult> {
+/**
+ * 회원가입. 'Confirm email'(이메일 인증)이 켜져 있으면 Supabase 가 인증번호 메일을 보내고 { verify: 이메일 } 을 돌려준다
+ * → 화면이 인증번호 입력으로 바뀐다 (verifyEmailCode). 꺼져 있으면 예전처럼 바로 로그인되어 next 로 간다.
+ */
+export async function signup(input: unknown, next: unknown): Promise<AuthResult | VerifyNeeded> {
   const parsed = signupSchema.safeParse(input);
   if (!parsed.success) return { error: parsed.error.issues[0].message };
   const { memberType, orgName, name, phone, email, password, smsAgreed } = parsed.data;
@@ -53,23 +60,71 @@ export async function signup(input: unknown, next: unknown): Promise<AuthResult>
 
   // 'Confirm email'이 켜져 있으면 가입 직후 로그인 상태가 아니다.
   if (!data.session) {
-    return { error: "가입 신청이 접수되었습니다. 이메일로 받은 확인 링크를 누른 뒤 로그인해 주세요." };
+    // 이미 인증까지 마친 이메일이면 Supabase 는 오류 대신 빈 계정을 돌려주고 메일도 보내지 않는다.
+    if (data.user && data.user.identities?.length === 0) return { error: "이미 가입된 이메일입니다. 로그인해 주세요." };
+    return { verify: email };
   }
 
   refreshAllScreens();
   redirect(safeNext(next));
 }
 
-export async function login(input: unknown, next: unknown): Promise<AuthResult> {
+export async function login(input: unknown, next: unknown): Promise<AuthResult | VerifyNeeded> {
   const parsed = loginSchema.safeParse(input);
   if (!parsed.success) return { error: parsed.error.issues[0].message };
 
   const supabase = await createClient();
   const { error } = await supabase.auth.signInWithPassword(parsed.data);
+  // 가입은 했지만 이메일 인증을 안 마친 경우: 화면이 '인증번호 받기'를 보여 준다.
+  if (error?.code === "email_not_confirmed") {
+    return { verify: parsed.data.email, error: "이메일 인증을 아직 마치지 않았어요. 인증번호를 받아 입력하면 바로 로그인돼요." };
+  }
   if (error) return { error: loginErrorMessage(error) };
 
   refreshAllScreens();
   redirect(safeNext(next));
+}
+
+/**
+ * 이메일 인증번호 확인. 맞으면 인증이 끝나고 그대로 로그인되어 next 로 간다.
+ * (회원 정보 표 members 에는 인증을 마친 이 순간 한 줄이 생긴다 — supabase/email-verify.sql)
+ */
+export async function verifyEmailCode(input: unknown, next: unknown): Promise<AuthResult> {
+  const parsed = emailCodeSchema.safeParse(input);
+  if (!parsed.success) return { error: parsed.error.issues[0].message };
+  const { email, code } = parsed.data;
+
+  const supabase = await createClient();
+  // 가입 인증번호는 'email' 종류로 확인한다. 혹시 예전 방식만 받는 경우를 위해 'signup' 으로 한 번 더 본다.
+  let { error } = await supabase.auth.verifyOtp({ email, token: code, type: "email" });
+  if (error && error.status !== 429) {
+    ({ error } = await supabase.auth.verifyOtp({ email, token: code, type: "signup" }));
+  }
+  if (error) {
+    if (error.code === "otp_expired" || error.code === "otp_disabled" || error.status === 403) {
+      return { error: "인증번호가 맞지 않거나 시간이 지났어요. 숫자를 다시 확인하거나 [인증번호 다시 받기]를 눌러 주세요." };
+    }
+    return { error: commonErrorMessage(error, "인증하지 못했습니다.") };
+  }
+
+  refreshAllScreens();
+  redirect(safeNext(next));
+}
+
+/** 인증번호 다시 받기 (가입 인증 메일을 다시 보낸다). 이미 인증을 마쳤거나 없는 이메일이어도 화면 안내는 같다. */
+export async function resendEmailCode(input: unknown): Promise<{ sent: true } | { error: string }> {
+  const parsed = resendCodeSchema.safeParse(input);
+  if (!parsed.success) return { error: parsed.error.issues[0].message };
+
+  const supabase = await createClient();
+  const { error } = await supabase.auth.resend({ type: "signup", email: parsed.data.email });
+  if (error) {
+    if (error.code === "over_email_send_rate_limit" || error.status === 429) {
+      return { error: "방금 메일을 보냈어요. 1분쯤 기다린 뒤 다시 눌러 주세요." };
+    }
+    return { error: commonErrorMessage(error, "인증번호를 보내지 못했습니다.") };
+  }
+  return { sent: true };
 }
 
 /** 로그아웃. 보던 화면에 그대로 머물고, 회원 전용 내용만 사라진다. */
@@ -249,8 +304,6 @@ function loginErrorMessage(error: AuthError): string {
   switch (error.code) {
     case "invalid_credentials":
       return "이메일 또는 비밀번호가 맞지 않습니다.";
-    case "email_not_confirmed":
-      return "이메일 확인이 아직 안 되었습니다. 받은 메일의 확인 링크를 눌러 주세요.";
     default:
       return commonErrorMessage(error, "로그인하지 못했습니다.");
   }
