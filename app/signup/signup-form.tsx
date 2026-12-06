@@ -4,6 +4,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { Field, FormError, SubmitButton } from "@/components/auth-form";
+import EmailCodeForm from "@/components/email-code-form";
 import PrivacyConsent, { SIGNUP_TERMS, SMS_LABEL, SMS_TERMS } from "@/components/privacy-consent";
 import TermsConsent from "@/components/terms-consent";
 import { signup } from "@/lib/auth-actions";
@@ -17,6 +18,8 @@ const TYPE_CHOICES = [
 
 export default function SignupForm({ next, defaultType }: { next: string; defaultType?: MemberType }) {
   const [serverError, setServerError] = useState<string>();
+  // 이메일 인증이 켜져 있으면 가입 뒤 인증번호 입력 단계로 바뀐다 (인증번호를 보낸 이메일)
+  const [verifyEmail, setVerifyEmail] = useState<string>();
   const {
     register,
     handleSubmit,
@@ -27,10 +30,16 @@ export default function SignupForm({ next, defaultType }: { next: string; defaul
 
   const onSubmit = handleSubmit(async (values) => {
     setServerError(undefined);
-    // 성공하면 서버가 바로 next 주소로 보낸다. 돌아온 값이 있으면 실패다.
+    // 인증이 필요 없으면 서버가 바로 next 주소로 보낸다. 인증이 필요하면 { verify }, 실패면 { error } 가 돌아온다.
     const result = await signup(values, next);
+    if (result && "verify" in result) return setVerifyEmail(result.verify);
     if (result) setServerError(result.error);
   });
+
+  // 인증번호 입력 단계. [이메일 다시 입력]을 누르면 적었던 내용 그대로 가입 양식으로 돌아간다.
+  if (verifyEmail) {
+    return <EmailCodeForm email={verifyEmail} next={next} sentAlready onChangeEmail={() => setVerifyEmail(undefined)} />;
+  }
 
   return (
     <form onSubmit={onSubmit} noValidate className="flex flex-col gap-4">
@@ -82,7 +91,7 @@ export default function SignupForm({ next, defaultType }: { next: string; defaul
         type="email"
         autoComplete="email"
         placeholder="name@example.com"
-        hint="로그인할 때 씁니다."
+        hint="로그인할 때 씁니다. 가입할 때 이 메일로 인증번호를 보내요."
         error={errors.email?.message}
         {...register("email")}
       />

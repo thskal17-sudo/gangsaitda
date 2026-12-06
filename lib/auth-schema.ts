@@ -95,3 +95,23 @@ export type DeleteAccountInput = z.infer<typeof deleteAccountSchema>;
 
 /** 서버에서 돌려주는 결과. 성공하면 서버가 바로 다음 화면으로 보내므로 실패만 담는다. */
 export type AuthResult = { error: string } | undefined;
+
+/**
+ * 가입·로그인 결과에 '이메일 인증이 필요함'을 더한 것. verify 에 인증번호를 보낸(보낼) 이메일이 담긴다.
+ * (Supabase 'Confirm email' 이 켜져 있으면 가입 직후에는 로그인 상태가 아니고, 메일로 받은 숫자를 넣어야 가입이 끝난다.)
+ */
+export type VerifyNeeded = { verify: string; error?: string };
+
+/** 이메일 인증번호: 메일로 받은 숫자 (Supabase 설정 'Email OTP Length', 기본 6자리). 띄어쓰기는 무시한다. */
+export const emailCodeSchema = z.object({
+  email,
+  code: z
+    .string()
+    .transform((v) => v.replace(/\s/g, ""))
+    .pipe(z.string().regex(/^\d{6,10}$/, "메일로 받은 숫자 6자리를 입력해 주세요.")),
+});
+
+export type EmailCodeInput = z.input<typeof emailCodeSchema>;
+
+/** 인증번호 다시 받기 */
+export const resendCodeSchema = z.object({ email });
