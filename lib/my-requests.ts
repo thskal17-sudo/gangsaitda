@@ -39,6 +39,8 @@ export type MyRequest = {
   postingClosed: boolean;
   /** 남긴 만족도 별점 (1~5). 안 남겼으면 없음 */
   feedbackRating?: number;
+  /** 의뢰 = 강사잇다에 맡김 / 직접 = 기관이 모집 공고를 직접 올림 (supabase/direct-posting.sql) */
+  kind: "의뢰" | "직접";
 };
 
 type RequestRow = {
@@ -64,6 +66,8 @@ type RequestRow = {
   posting_job_id: number | null;
   posting_closed: boolean;
   feedback_rating: number | null;
+  /** direct-posting.sql 실행 전에는 없음 */
+  kind?: string | null;
 };
 
 /** 내가 보낸 의뢰 — 최근에 보낸 순 */
@@ -95,6 +99,7 @@ export async function getMyRequests(): Promise<MyRequest[]> {
     postingJobId: r.posting_job_id === null ? undefined : String(r.posting_job_id),
     postingClosed: r.posting_closed,
     feedbackRating: r.feedback_rating ?? undefined,
+    kind: r.kind === "직접" ? "직접" : "의뢰",
   }));
 }
 

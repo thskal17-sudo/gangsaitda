@@ -26,7 +26,7 @@ export default function RequestCard({
   posting?: Pick<AdminPosting, "status" | "closed">;
   /** 완료 뒤 담당자가 남긴 강의 만족도 */
   feedback?: AdminFeedback;
-  /** 맨 앞에 '섭외 요청 / 공고 요청' 표시 (목록에서만. 공고가 있으면 공고 요청) */
+  /** 맨 앞에 '의뢰 / 직접 구인' 표시 (목록에서만, request.kind) */
   showKind?: boolean;
   /** 카드 맨 아래에 붙일 내용 (처리 상태 버튼, 추천 강사 요약 등) */
   children?: ReactNode;
@@ -44,11 +44,11 @@ export default function RequestCard({
       {showKind && (
         <p
           className={`mb-2.5 inline-flex items-center gap-1.5 rounded-control px-3 py-1.5 text-[14px] font-bold ${
-            posting ? "bg-accent/10 text-accent" : "bg-brand/8 text-brand"
+            r.kind === "직접" ? "bg-accent/10 text-accent" : "bg-brand/8 text-brand"
           }`}
         >
-          {posting ? "공고 요청" : "섭외 요청"}
-          <span className="font-medium opacity-80">· {posting ? "기관이 모집 공고를 썼어요" : "강사 추천을 원해요"}</span>
+          {r.kind === "직접" ? "직접 구인" : "의뢰"}
+          <span className="font-medium opacity-80">· {r.kind === "직접" ? "기관이 모집 공고를 직접 썼어요" : "강사잇다가 모집해 드려요"}</span>
         </p>
       )}
       <div className="flex flex-wrap items-center gap-2 text-[13px] text-muted">

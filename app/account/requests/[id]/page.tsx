@@ -88,8 +88,15 @@ export default async function MyRequestPage({ params, searchParams }: PageProps<
         ← 내 의뢰
       </Link>
       <h1 className="mt-2 text-[26px] font-bold leading-snug tracking-tight md:text-[30px]">{request.subject}</h1>
-      <p className="mt-1 text-[15px] text-muted">
-        {request.orgName} · <span className="nums">{formatKoreanDate(request.sentDate)}</span> 보냄
+      <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[15px] text-muted">
+        <span
+          className={`rounded-badge px-2.5 py-0.5 text-[12px] font-semibold ${request.kind === "직접" ? "bg-accent/10 text-accent" : "bg-brand/8 text-brand"}`}
+        >
+          {request.kind === "직접" ? "직접 구인" : "의뢰"}
+        </span>
+        <span>
+          {request.orgName} · <span className="nums">{formatKoreanDate(request.sentDate)}</span> 보냄
+        </span>
       </p>
 
       {notice && (
@@ -131,11 +138,13 @@ export default async function MyRequestPage({ params, searchParams }: PageProps<
 
       {done ? null : !request.verified ? (
         <div className="mt-4 rounded-card bg-white p-6 text-center">
-          <p className="text-[17px] font-bold text-ink">운영자가 의뢰를 확인하고 있어요</p>
+          <p className="text-[17px] font-bold text-ink">{request.kind === "직접" ? "운영자가 공고를 확인하고 있어요" : "운영자가 의뢰를 확인하고 있어요"}</p>
           <p className="mt-2 text-[15px] leading-relaxed text-muted">
             기관 확인을 위해 기관 대표번호나 담당자 연락처로 연락드릴 수 있어요.
             <br />
-            확인이 끝나면 추천 강사님이 이 화면에 보여요.
+            {request.kind === "직접"
+              ? "확인이 끝나면 공고가 채용정보에 올라가고, 지원한 강사님이 이 화면에 보여요."
+              : "확인이 끝나면 추천 강사님이 이 화면에 보여요."}
           </p>
         </div>
       ) : (

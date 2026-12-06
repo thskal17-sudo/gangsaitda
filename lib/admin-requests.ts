@@ -32,6 +32,8 @@ export type AdminRequest = {
   moreRequested: boolean;
   /** '다른 강사를 원해요'와 함께 남긴 한 줄 (새 추천 뒤에도 남는다) */
   moreNote?: string;
+  /** 의뢰 = 강사잇다에 맡김 / 직접 = 기관이 모집 공고를 직접 올림 (supabase/direct-posting.sql) */
+  kind: "의뢰" | "직접";
 };
 
 type Row = {
@@ -53,13 +55,16 @@ type Row = {
   org_verified_at: string | null;
   more_requested_at: string | null;
   more_note: string | null;
+  /** direct-posting.sql 실행 전에는 없음 */
+  kind?: string | null;
 };
 
-const REQUEST_COLUMNS =
-  "id, created_at, status, org_name, org_type, region, contact_name, contact_phone, contact_email, subject, schedule, target, headcount, budget, message, org_verified_at, more_requested_at, more_note";
+// '*': kind 칸은 direct-posting.sql 을 실행해야 생기므로, 실행 전에도 오류 없이 읽히게 칸을 모두 읽는다.
+const REQUEST_COLUMNS = "*";
 
 function toRequest(row: Row): AdminRequest {
   return {
+    kind: row.kind === "직접" ? "직접" : "의뢰",
     id: String(row.id),
     receivedDate: seoulDateOf(row.created_at),
     status: row.status,

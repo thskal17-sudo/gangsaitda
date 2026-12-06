@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { phoneDigits } from "@/lib/auth-schema";
+import { postingSchema } from "@/lib/posting-schema";
 
 /*
  * 강사섭외 의뢰서 입력 규칙. 화면(바로 안내)과 서버(최종 확인)가 같은 규칙을 쓴다.
@@ -48,3 +49,13 @@ export const requestSchema = z.object({
 });
 
 export type RequestInput = z.infer<typeof requestSchema>;
+
+/**
+ * 기관 '직접 구인': 의뢰 없이 바로 모집 공고 올리기 (supabase/direct-posting.sql 의 create_direct_posting).
+ * 기관·담당자·수업 칸은 의뢰서와 같고(요청 사항 빼고), 공고 칸(제목·마감일·내용·자격·서류)이 더해진다.
+ */
+export const directPostingSchema = requestSchema
+  .omit({ message: true })
+  .extend(postingSchema.shape);
+
+export type DirectPostingInput = z.infer<typeof directPostingSchema>;

@@ -12,11 +12,11 @@ import { REQUEST_STATUSES, type RequestStatus, isRequestStatus } from "@/lib/req
 export const metadata: Metadata = { title: "강사섭외 의뢰", robots: { index: false, follow: false } };
 
 /**
- * 기관이 보낸 것의 종류. 모집 공고는 늘 의뢰에서 쓰므로, 의뢰에 공고가 붙어 있는지로 나눈다.
- * - 섭외 요청: 의뢰만 (운영자가 강사를 골라 추천)
- * - 공고 요청: 의뢰 + 담당자가 쓴 모집 공고 (검토 중·게시 중·마감·반려 모두)
+ * 기관이 보낸 것의 종류 (instructor_requests.kind, supabase/direct-posting.sql).
+ * - 의뢰 (offer): 강사잇다에 맡김. 강사잇다가 공고를 올려 모집하고, 운영자 추천도 한다.
+ * - 직접 구인 (posting): 기관이 모집 공고를 직접 씀. 운영자는 공고를 승인하면 된다.
  */
-const KINDS = { offer: "섭외 요청", posting: "공고 요청" } as const;
+const KINDS = { offer: "의뢰", posting: "직접 구인" } as const;
 type Kind = keyof typeof KINDS;
 const isKind = (v: unknown): v is Kind => v === "offer" || v === "posting";
 
@@ -32,7 +32,8 @@ export default async function AdminRequestsPage({ searchParams }: PageProps<"/ad
   const today = todayInSeoul();
   const [requests, matchCounts, postings, feedbacks] = await Promise.all([getAllRequests(), getMatchCounts(), getPostingStatuses(), getFeedbacks()]);
   const reviewCount = [...postings.values()].filter((p) => p.status === "검토 중").length;
-  const kindOf = (id: string): Kind => (postings.has(id) ? "posting" : "offer");
+  const kindById = new Map(requests.map((r) => [r.id, r.kind]));
+  const kindOf = (id: string): Kind => (kindById.get(id) === "직접" ? "posting" : "offer");
   const ofKind = kind ? requests.filter((r) => kindOf(r.id) === kind) : requests;
   const shown = filter ? ofKind.filter((r) => r.status === filter) : ofKind;
   const count = (s: RequestStatus) => requests.filter((r) => r.status === s).length;
@@ -77,7 +78,7 @@ export default async function AdminRequestsPage({ searchParams }: PageProps<"/ad
         <p role="status" className="mt-4 rounded-card bg-accent/10 px-5 py-4 text-[15px] font-semibold text-accent">
           기관이 낸 모집 공고 <span className="nums">{reviewCount}</span>건이 검토를 기다려요.{" "}
           <Link href={href("posting", null)} className="underline underline-offset-2">
-            &lsquo;공고 요청&rsquo;만 보기
+            &lsquo;직접 구인&rsquo;만 보기
           </Link>{" "}
           → &lsquo;공고 검토 요청&rsquo; 표시가 붙은 의뢰의 &lsquo;추천 강사 관리&rsquo;에서 승인하거나 반려해 주세요.
         </p>
@@ -119,10 +120,10 @@ export default async function AdminRequestsPage({ searchParams }: PageProps<"/ad
       </nav>
       <p className="mt-2 text-[13px] text-muted">
         {kind === "posting"
-          ? "공고 요청: 기관 담당자가 의뢰에서 강사 모집 공고까지 쓴 것. 공고를 검토해 채용정보에 올려 주세요."
+          ? "직접 구인: 기관이 모집 공고를 직접 쓴 것. 공고를 검토해 승인하면 채용정보에 올라가고, 강사는 강사잇다에서 지원해요."
           : kind === "offer"
-            ? "섭외 요청: 의뢰만 보낸 것. 운영자가 강사를 골라 추천해 주세요."
-            : "섭외 요청은 운영자가 강사를 추천하고, 공고 요청은 기관이 쓴 모집 공고를 검토해 올려요."}
+            ? "의뢰: 강사잇다에 맡긴 것. 강사잇다가 공고를 올려 모집하고, 필요하면 강사를 추천해 주세요."
+            : "의뢰는 강사잇다가 모집을 맡고, 직접 구인은 기관이 쓴 공고를 승인만 하면 돼요."}
       </p>
 
       <div className="-mx-4 mt-4 flex gap-2 overflow-x-auto px-4 md:mx-0 md:px-0">

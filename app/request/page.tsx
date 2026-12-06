@@ -3,6 +3,7 @@ import Link from "next/link";
 import { MembersOnlyNotice } from "@/components/job-detail";
 import MemberTypeNotice from "@/components/member-type-notice";
 import { getCurrentMember, getMemberType } from "@/lib/member";
+import DirectPostingForm from "./direct-form";
 import RequestForm from "./request-form";
 
 export const metadata: Metadata = { title: "강사섭외" };
@@ -12,19 +13,36 @@ export const metadata: Metadata = { title: "강사섭외" };
  * 비회원에게는 의뢰서 대신 가입·로그인 안내를 보여주고, 가입·로그인하면 이 화면으로 돌아온다.
  * 강사 회원에게는 의뢰서 대신 '기관 담당자 전용' 안내를 보여준다.
  * 활용설명서(/guide) 칸은 모두에게 보이지만, 설명서 자체는 기관 담당자 회원만 연다.
+ *
+ * 강사를 구하는 길 두 가지를 고른다 (?type=direct 면 직접 구인):
+ *   - 강사잇다에 맡기기 (의뢰): 의뢰서만 보내면 강사잇다가 공고를 올려 모집한다.
+ *   - 직접 모집 공고 올리기 (직접 구인): 기관이 공고를 써서 올린다 → 운영자 승인 뒤 게시 → 강사가 강사잇다에서 지원.
  */
-export default async function RequestPage() {
+export default async function RequestPage({ searchParams }: PageProps<"/request">) {
   const member = await getCurrentMember();
   const memberType = await getMemberType();
+  const direct = (await searchParams).type === "direct";
 
   return (
     <section className="mx-auto w-full max-w-[560px]">
       <h1 className="text-[26px] font-bold leading-snug tracking-tight md:text-[30px]">강사섭외</h1>
-      <p className="mt-1.5 text-[15px] leading-relaxed text-muted">
-        강사가 필요한 학교·기관은 아래 의뢰서를 남겨 주세요.
-        <br />
-        확인한 뒤 담당자 연락처로 연락드립니다.
-      </p>
+      <p className="mt-1.5 text-[15px] leading-relaxed text-muted">강사가 필요한 학교·기관은 두 가지 방법 중에 골라 주세요.</p>
+
+      {/* 강사를 구하는 길 두 가지 */}
+      <div className="mt-4 grid grid-cols-2 gap-2" role="tablist" aria-label="강사 구하는 방법">
+        <WayTab
+          href="/request"
+          active={!direct}
+          title="강사잇다에 맡기기"
+          description="의뢰서만 보내면 강사잇다가 공고를 올려 모집해 드려요"
+        />
+        <WayTab
+          href="/request?type=direct"
+          active={direct}
+          title="직접 모집 공고 올리기"
+          description="공고를 직접 쓰면 확인 뒤 채용정보에 올려요"
+        />
+      </div>
       {/* 활용설명서: 기관 담당자 회원만 본다 (/guide). 나머지에게는 가입하면 볼 수 있다는 안내 */}
       <Link
         href="/guide"
@@ -45,17 +63,39 @@ export default async function RequestPage() {
         {member && memberType === "강사" ? (
           <MemberTypeNotice need="기관" />
         ) : member ? (
-          <RequestForm />
+          direct ? (
+            <DirectPostingForm />
+          ) : (
+            <RequestForm />
+          )
         ) : (
           <MembersOnlyNotice
-            next="/request"
-            title="의뢰서는 회원만 쓸 수 있어요"
-            description="가입하거나 로그인하면 의뢰서를 바로 쓸 수 있습니다."
-            cta="기관 담당자로 가입하고 의뢰하기"
+            next={direct ? "/request?type=direct" : "/request"}
+            title={direct ? "모집 공고는 회원만 올릴 수 있어요" : "의뢰서는 회원만 쓸 수 있어요"}
+            description={direct ? "가입하거나 로그인하면 모집 공고를 바로 쓸 수 있습니다." : "가입하거나 로그인하면 의뢰서를 바로 쓸 수 있습니다."}
+            cta={direct ? "기관 담당자로 가입하고 공고 올리기" : "기관 담당자로 가입하고 의뢰하기"}
           />
         )}
       </div>
     </section>
+  );
+}
+
+/** 강사 구하는 방법 고르기 (탭처럼 보이는 링크) */
+function WayTab({ href, active, title, description }: { href: string; active: boolean; title: string; description: string }) {
+  return (
+    <Link
+      href={href}
+      role="tab"
+      aria-selected={active}
+      scroll={false}
+      className={`flex flex-col rounded-control border-2 px-4 py-3.5 transition-colors ${
+        active ? "border-brand bg-brand/5" : "border-transparent bg-white hover:bg-white/70"
+      }`}
+    >
+      <span className={`text-[16px] font-bold tracking-tight ${active ? "text-brand" : "text-ink"}`}>{title}</span>
+      <span className="mt-1 text-[13px] leading-snug text-muted">{description}</span>
+    </Link>
   );
 }
 
