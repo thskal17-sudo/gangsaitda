@@ -163,6 +163,13 @@ function Sent({ onAgain }: { onAgain: () => void }) {
         <br />
         추천 강사님은 &lsquo;내 의뢰&rsquo;에서 보고 고를 수 있어요.
       </p>
+      <p className="mt-2 text-[14px] leading-relaxed text-muted">
+        적어 주신 이메일로 접수 안내와{" "}
+        <Link href="/guide" className="font-semibold text-brand underline-offset-2 hover:underline">
+          강사잇다 활용설명서
+        </Link>{" "}
+        바로가기를 보내 드려요.
+      </p>
       <div className="mx-auto mt-6 flex max-w-xs flex-col gap-3">
         <Link
           href="/account/requests"
