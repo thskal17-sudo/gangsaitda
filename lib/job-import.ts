@@ -287,17 +287,67 @@ function institutionKey(job: { title: string; organization?: string }): string {
   return schoolOf(org) || schoolOf(job.title) || org;
 }
 
-/** 같은 공고를 낼 기관인가: 기관명이 같거나, 학교 이름이 같음 (기관명이 학교가 아니면 제목에서 읽는다) */
+/*
+ * 기관명이 다르게 적힌 같은 시설 (2026-12-21)
+ *
+ * 구청 산하 시설 공고는 같은 공고가 구청 고시(기관 '부산 해운대구청 가족복지과'), 시설 게시판('해운대청소년문화의집'),
+ * 부산일자리정보망('부산광역시 해운대구청')에 함께 올라온다. 기관명이 셋 다 달라 같은 공고로 보지 못해 사이트에 3건이 보였다
+ * ('해운대청소년문화의집 방과후 아카데미 전문강사 공개 채용 공고' / '방과후아카데미 전문강사 모집 공고 입니다.' / …).
+ * 학교가 아닌 공고는 기관명이나 제목에서 읽은 시설 이름(청소년문화의집·복지관·도서관 등, 앞에 고유한 이름이 붙은 것)이 같으면
+ * 같은 기관으로 본다. 마감일·차수가 같고 제목이 거의 같아야 같은 공고로 보는 것은 그대로다.
+ */
+
+/** 시설 이름 끝말. 긴 것부터 (복지관보다 종합사회복지관을 먼저) */
+const FACILITY_KINDS = [
+  "청소년문화의집",
+  "청소년수련관",
+  "청소년수련원",
+  "청소년센터",
+  "종합사회복지관",
+  "사회복지관",
+  "노인복지관",
+  "장애인복지관",
+  "복지관",
+  "평생학습관",
+  "평생교육관",
+  "도서관",
+  "문화재단",
+  "국민체육센터",
+  "체육센터",
+  "문화원",
+  "여성회관",
+  "과학관",
+];
+const FACILITY = new RegExp(`(?<![가-힣])([가-힣]{2,12}?)(${FACILITY_KINDS.join("|")})`);
+/** 시설 이름 앞말로 쓰기에 흔한 낱말 ('구립도서관'·'종합사회복지관'만으로는 어느 시설인지 모른다) */
+const FACILITY_GENERIC = /^(?:구립|시립|군립|공립|국립|도립|종합|지역|어린이|작은|마을)$/;
+
+/**
+ * 시설 이름 열쇠: '해운대청소년문화의집'·'부산광역시 해운대청소년문화의집' → '해운대|청소년문화의집'.
+ * 앞의 시·도 이름과 끝의 구·군·시는 뺀다. 시설이 아니거나 이름이 흔하면 ""
+ */
+export function facilityOf(text: string): string {
+  const m = text.replace(/\((?:공립|사립|국립)\)/g, "").match(FACILITY);
+  if (!m) return "";
+  let name = m[1].replace(/^(?:부산|울산|대구|경상남도|경상북도|경남|경북)(?:광역시|특별시)?/, "");
+  if (name.length > 2) name = name.replace(/[구군시]$/, "");
+  return name.length >= 2 && !FACILITY_GENERIC.test(name) ? `${name}|${m[2]}` : "";
+}
+
+/** 같은 공고를 낼 기관인가: 기관명이 같거나, 학교 이름이 같거나, (둘 다 학교가 아니면) 시설 이름이 같음 */
 function sameInstitution(a: { title: string; organization?: string }, b: { title: string; organization?: string }): boolean {
   const orgA = (a.organization ?? "").replace(/\s+/g, "");
   const orgB = (b.organization ?? "").replace(/\s+/g, "");
   if (orgA && orgA === orgB) return true;
   const schoolA = schoolOf(orgA) || schoolOf(a.title);
-  return schoolA !== "" && schoolA === (schoolOf(orgB) || schoolOf(b.title));
+  const schoolB = schoolOf(orgB) || schoolOf(b.title);
+  if (schoolA || schoolB) return schoolA === schoolB;
+  const facilityA = facilityOf(a.organization ?? "") || facilityOf(a.title);
+  return facilityA !== "" && facilityA === (facilityOf(b.organization ?? "") || facilityOf(b.title));
 }
 
-/** 비교에 상관없는 낱말: 공고 표시·수정·긴급 (같은 공고를 '…모집'·'…모집 공고문'·'(수정)…'으로 다시 올림) */
-const FILLER_WORDS = /공고문|공고|안내|채용|모집|수정|긴급|급구/g;
+/** 비교에 상관없는 낱말: 공고 표시·수정·긴급 (같은 공고를 '…모집'·'…모집 공고문'·'(수정)…'·'…공개 채용'으로 다시 올림) */
+const FILLER_WORDS = /공고문|공고|안내|채용|모집|수정|긴급|급구|공개|입니다/g;
 
 /**
  * 같은 공고인지 볼 제목: 차수·연도·기호·학교 이름·두 기관 이름·군더더기 낱말을 뺀다.
@@ -311,6 +361,11 @@ function duplicateTitle(title: string, a: DuplicateCandidate, b: DuplicateCandid
   for (const org of [a.organization, b.organization]) {
     const name = (org ?? "").replace(/[^0-9A-Za-z가-힣]/g, "");
     if (name) t = t.split(name).join("");
+  }
+  // 시설 이름('해운대청소년문화의집')을 뺀다: 한쪽 제목에만 시설 이름이 있어도 같은 제목으로 보게
+  if (!school) {
+    const facility = t.match(FACILITY);
+    if (facility) t = t.split(facility[0]).join("");
   }
   return t.replace(FILLER_WORDS, "");
 }
