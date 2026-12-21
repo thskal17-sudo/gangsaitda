@@ -53,6 +53,7 @@
   사이트 아이콘(`app/icon.png`, `apple-icon.png`, `favicon.ico`)은 로고의 주황 "잇", 카톡 공유 미리보기(`app/opengraph-image.png`)는 로고 + "강사와 기관을 잇다".
 - 글꼴: `Pretendard` (npm `pretendard`, 무료·상업적 이용 가능). 토스 전용 글꼴(Toss Product Sans)은 쓸 수 없습니다.
 - 홈 첫 화면에 함께하는 강사 수(`lib/site.ts` 의 `INSTRUCTOR_COUNT_LABEL`, 예: "200+")를 보여 줍니다.
+- 홈 첫 화면 설명 문장에 공고 수집처 수(`lib/site.ts` 의 `SOURCE_COUNT_LABEL`, 예: "700" → "700곳 넘는 곳")를 보여 줍니다.
 - 모서리: 카드 20px, 버튼·입력 14px, 배지 999px
 - 카드는 테두리 없이 흰색, 주요 버튼·입력칸 높이 56px, 입력칸은 옅은 회색 바탕
 - 숫자가 나열되는 곳은 `tabular-nums`
