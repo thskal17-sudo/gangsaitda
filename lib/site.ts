@@ -12,6 +12,12 @@ export const SITE_URL = "https://www.gangsaitda.com";
 export const INSTRUCTOR_COUNT_LABEL = "700+";
 
 /**
+ * 홈 첫 화면에 보여주는 공고 수집처 수 (지역 수집기 5곳의 config/sources.yaml 중 수집 중인 게시판 수, 2026-12-21 738곳).
+ * 손으로 고친다 (예: "700", "800"). 화면에는 "700곳 넘는 곳" 으로 나온다.
+ */
+export const SOURCE_COUNT_LABEL = "700";
+
+/**
  * 운영자 정보. 사이트 맨 아래(푸터)에 공개된다.
  * 값이 null 인 항목은 화면에 나오지 않는다 (신고번호가 나오면 여기에 적는다).
  */
