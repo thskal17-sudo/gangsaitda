@@ -25,10 +25,15 @@ import SaveJobButton from "@/components/save-job-button";
 export async function generateMetadata({ params }: PageProps<"/jobs/[id]">): Promise<Metadata> {
   const { id } = await params;
   const job = await getJobTitle(id);
-  // 검색 결과에 보이는 설명. 공고 내용은 회원만 보므로 제목과 안내 문구만 쓴다.
-  return job
-    ? { title: job.title, description: `${job.title} — 부산·울산·경남·경북 강사 공고를 매일 모아 보여주는 강사잇다. 기관·마감일·지원 방법은 무료 회원가입 후 확인.` }
-    : { title: "공고를 찾을 수 없습니다", robots: { index: false } };
+  if (!job) return { title: "공고를 찾을 수 없습니다", robots: { index: false } };
+  // 검색 결과·브라우저 탭 제목 앞에 지역 꼬리표: '[부산 해운대구] 방과후아카데미 전문강사 모집 공고'.
+  // 제목에 지역이 없는 공고도 지역으로 찾을 수 있게 한다. 화면의 공고 제목은 그대로.
+  const title = job.region ? `[${job.region}] ${job.title}` : job.title;
+  // 검색 결과에 보이는 설명. 공고 내용은 회원만 보므로 제목·지역과 안내 문구만 쓴다.
+  return {
+    title,
+    description: `${title} — 부산·울산·경남·경북 강사 공고를 매일 모아 보여주는 강사잇다. 기관·마감일·지원 방법은 무료 회원가입 후 확인.`,
+  };
 }
 
 export default async function JobDetailPage({ params, searchParams }: PageProps<"/jobs/[id]">) {

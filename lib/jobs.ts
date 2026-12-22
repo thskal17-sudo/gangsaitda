@@ -16,6 +16,9 @@ export type JobTitle = {
   regionGroup?: string;
 };
 
+/** 공고 하나의 번호·제목 + 지역(구·군까지, 예: "부산 해운대구"). 누구나 볼 수 있다 (검색 결과 제목의 지역 꼬리표, supabase/job-region-public.sql). */
+export type JobTitleWithRegion = JobTitle & { region?: string };
+
 /** 공고 요약. 회원에게 보여주는 목록 카드와 상세 화면 윗부분에 쓴다. */
 export type Job = JobTitle & {
   organization: string;
@@ -51,7 +54,7 @@ export type JobDetail = Job & {
 };
 
 /** 데이터베이스에서 오는 한 줄의 모양 (supabase/jobs.sql 과 칸 이름이 같다) */
-type TitleRow = { id: number; title: string; region_group?: string | null };
+type TitleRow = { id: number; title: string; region_group?: string | null; region?: string | null };
 type DetailRow = {
   job_id: number;
   organization: string;
@@ -156,7 +159,7 @@ export async function getOpenJobs(today: string): Promise<Job[]> {
 }
 
 /** 공고 하나의 번호·제목. 마감이 지난 공고도 돌려준다 (주소로 직접 들어온 경우). 없으면 null. */
-export async function getJobTitle(id: string): Promise<JobTitle | null> {
+export async function getJobTitle(id: string): Promise<JobTitleWithRegion | null> {
   const jobId = toJobId(id);
   if (jobId === null) return null;
 
@@ -164,7 +167,8 @@ export async function getJobTitle(id: string): Promise<JobTitle | null> {
   const { data, error } = await supabase.rpc("job_title", { job_id: jobId });
   if (error) fail("제목", error);
   const row = (data as TitleRow[])[0];
-  return row ? { id: String(row.id), title: row.title } : null;
+  // region: supabase/job-region-public.sql 을 실행하기 전에는 오지 않는다 (그때는 꼬리표 없이 제목만)
+  return row ? { id: String(row.id), title: row.title, region: row.region?.trim() || undefined } : null;
 }
 
 /** 공고 상세 하나 — **회원용**. 비회원이 부르면 데이터베이스가 아무것도 내주지 않아 null 이 된다. */
