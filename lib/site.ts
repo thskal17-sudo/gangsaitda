@@ -9,7 +9,7 @@
 export const SITE_URL = "https://www.gangsaitda.com";
 
 /** 홈 첫 화면에 보여주는 함께하는 강사 수. 손으로 고친다 (예: "200+", "300+"). */
-export const INSTRUCTOR_COUNT_LABEL = "700+";
+export const INSTRUCTOR_COUNT_LABEL = "780+";
 
 /**
  * 홈 첫 화면에 보여주는 공고 수집처 수 (지역 수집기 5곳의 config/sources.yaml 중 수집 중인 게시판 수, 2026-12-21 738곳).
