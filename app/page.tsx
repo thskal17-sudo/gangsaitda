@@ -71,10 +71,35 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
       {/* ①-1 관심 공고 마감 임박 (강사 회원, 해당 공고가 있을 때만) */}
       {urgentSaved.length > 0 && <SavedDeadlineBox jobs={urgentSaved} today={today} />}
 
-      {/* ② 바로가기. PC 에서는 나란히
+      {/* ② 교육과정: PC 는 왼쪽에 제목·설명·‹ ›, 오른쪽에 저절로 천천히 흐르는 카드 줄 (마우스를 올리거나 누르면 멈춤).
+          휴대폰은 위에 제목, 아래에 카드 줄 (손으로 밀기도 됨) */}
+      <section aria-labelledby="courses-title" className="mt-8 md:mt-14">
+        <AutoScrollRow
+          header={
+            <div>
+              <h2 id="courses-title" className="text-[20px] leading-snug font-black tracking-tight text-balance md:text-[24px]">
+                강사 경력에 더하는 교육과정
+              </h2>
+              <p className="mt-1.5 text-[13px] leading-relaxed text-muted md:mt-2 md:text-[14px]">
+                강사 경력과 프로필에 도움이 되는 교육을 소개합니다.{" "}
+                <Link href="/certificates" className="font-bold whitespace-nowrap text-ink/70 hover:text-ink">
+                  전체 보기 →
+                </Link>
+              </p>
+            </div>
+          }
+          items={courses.map((course, i) => (
+            <CourseCard key={i} course={course} />
+          ))}
+          listClassName="-mr-4 mt-3.5 flex gap-3 overflow-x-auto pr-4 pb-1 md:mr-0 md:mt-0 md:gap-4 md:pr-0 md:pb-0 md:[mask-image:linear-gradient(to_right,transparent,#000_20px,#000_calc(100%-20px),transparent)]"
+          itemClassName="w-60 shrink-0 snap-start md:w-[calc((100%-2rem)/3)]"
+        />
+      </section>
+
+      {/* ③ 바로가기. PC 에서는 나란히
           비회원: 강사 가입 + 강사섭외 / 강사 회원: 내 프로필 + 내 지원 현황 / 기관 회원: 강사섭외 의뢰 + 내 의뢰
           (회원 종류를 모르면 예전처럼 내 프로필 + 강사섭외) */}
-      <div className="mt-5 grid grid-cols-1 gap-3 md:mt-12 md:grid-cols-2 md:gap-6">
+      <div className="mt-8 grid grid-cols-1 gap-3 md:mt-14 md:grid-cols-2 md:gap-6">
         {memberType === "기관" ? (
           <>
             <ShortcutBox href="/request" title="강사가 필요하신가요?" description="학교·기관 강사섭외 의뢰하기" highlight />
@@ -107,18 +132,6 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
         )}
       </div>
 
-      {/* ③ 교육과정 */}
-      <section aria-labelledby="courses-title" className="mt-8 md:mt-12">
-        <SectionHead id="courses-title" title="강사 경력에 더하는 교육과정" href="/certificates" />
-        {/* 저절로 천천히 옆으로 흐르는 한 줄 (마우스를 올리거나 누르면 멈춤, 휴대폰은 손으로 밀기도 됨). PC 는 3장씩 보인다 */}
-        <AutoScrollRow
-          items={courses.map((course, i) => (
-            <CourseCard key={i} course={course} />
-          ))}
-          listClassName="-mr-4 mt-3.5 flex gap-3 overflow-x-auto pr-4 pb-1 md:mr-0 md:mt-5 md:gap-8 md:pr-0 md:pb-0"
-          itemClassName="w-60 shrink-0 snap-start md:w-[calc((100%-4rem)/3)]"
-        />
-      </section>
 
       {/* ④ 공고 표 (마감 가까운 순) */}
       <section aria-label="마감이 가까운 공고" className="mt-9 md:mt-16">
@@ -224,19 +237,6 @@ function ShortcutBox({
       </div>
       <Arrow />
     </Link>
-  );
-}
-
-function SectionHead({ id, title, href }: { id: string; title: string; href: string }) {
-  return (
-    <div className="flex items-end justify-between">
-      <h2 id={id} className="text-[20px] font-black tracking-tight md:text-[26px]">
-        {title}
-      </h2>
-      <Link href={href} className="text-[13px] font-bold text-muted transition-colors hover:text-ink md:text-[15px]">
-        전체 보기 →
-      </Link>
-    </div>
   );
 }
 
