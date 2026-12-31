@@ -3,11 +3,17 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { Field, FormError, SubmitButton } from "@/components/auth-form";
 import { clearAd, prepareAdImageUpload, saveAd } from "@/lib/admin-ad-actions";
 import { AD_IMAGE_MAX_BYTES, AD_IMAGE_TYPES, adImageExtension, type HomeAdFormValues, homeAdSchema } from "@/lib/home-ad-schema";
 import type { HomeAd } from "@/lib/home-ads";
+
+/** '누르면 갈 주소' 바로 고르기 버튼 (강사잇다 레터: 교육 글은 자기계발, 그 밖의 글은 공지사항) */
+const LINK_PRESETS = [
+  { label: "자기계발 페이지 (교육)", href: "/certificates" },
+  { label: "공지사항 페이지 (그 밖의 글)", href: "/notices" },
+] as const;
 
 /**
  * 관리자 · 광고 칸 하나의 양식. 저장하면 홈 화면 카드가 바로 바뀐다.
@@ -27,6 +33,8 @@ export default function AdminAdForm({ ad, imageUrl }: { ad: HomeAd; imageUrl?: s
     register,
     handleSubmit,
     reset,
+    setValue,
+    control,
     formState: { errors, isSubmitting },
   } = useForm<HomeAdFormValues>({
     resolver: zodResolver(homeAdSchema),
@@ -40,6 +48,7 @@ export default function AdminAdForm({ ad, imageUrl }: { ad: HomeAd; imageUrl?: s
   });
 
   const id = (name: string) => `ad${ad.slot}-${name}`;
+  const href = useWatch({ control, name: "href" });
 
   const onPickFile = (picked: File | undefined) => {
     setFileError(undefined);
@@ -161,6 +170,23 @@ export default function AdminAdForm({ ad, imageUrl }: { ad: HomeAd; imageUrl?: s
           error={errors.href?.message}
           {...register("href")}
         />
+        {/* 자주 쓰는 강사잇다 안의 주소: 누르면 위 칸이 채워진다 (교육 글 → 자기계발, 그 밖의 글 → 공지사항) */}
+        <div className="-mt-2 flex flex-wrap items-center gap-2">
+          <span className="text-[13px] font-semibold text-muted">바로 고르기</span>
+          {LINK_PRESETS.map((preset) => (
+            <button
+              key={preset.href}
+              type="button"
+              aria-pressed={href === preset.href}
+              onClick={() => setValue("href", preset.href, { shouldDirty: true, shouldValidate: true })}
+              className={`flex h-9 items-center rounded-badge px-3.5 text-[13px] font-semibold transition-colors ${
+                href === preset.href ? "bg-brand text-white" : "bg-bg text-ink hover:bg-line"
+              }`}
+            >
+              {preset.label}
+            </button>
+          ))}
+        </div>
         <Field
           id={id("until")}
           label="신청 마감일 (선택)"
