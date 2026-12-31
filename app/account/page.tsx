@@ -24,7 +24,7 @@ const SOON_DAYS = 7;
  * 마이페이지 (회원만) — 한눈에 보는 대시보드. 위쪽 띠의 [마이페이지] 버튼으로 들어온다.
  *   ① 남색 요약 띠: 주황 동그라미(강사: 가장 가까운 관심 공고 마감 D-day / 기관: 보낸 의뢰 수) + 인사·다음 할 일 + 숫자 네 칸
  *   ② 왼쪽 '할 일': 강사는 프로필 등록·곧 마감되는 관심 공고·진행 중인 지원/추천, 기관은 최근 의뢰와 진행 상황
- *   ③ 오른쪽 '바로가기': 메뉴 + 로그아웃 (휴대폰·태블릿만. PC 는 왼쪽 마이페이지 메뉴가 대신한다 — app/account/layout.tsx)
+ *   ③ 오른쪽 '바로가기': 메뉴(관심 공고·지원·추천·내 프로필·문자 수신 / 내 의뢰·활용설명서·의뢰하기·문자 수신) + 로그아웃
  * 새 정보는 없고, 이미 있는 정보를 한곳에 모았다. 휴대폰은 위에서 아래로 쌓인다.
  * 회원 종류를 아직 모르면(SQL 실행 전) 강사 화면을 보여 준다 (가입할 때 기본 종류가 강사).
  * 회원 탈퇴는 지금처럼 사이트 맨 아래 링크에 둔다.
@@ -96,7 +96,7 @@ async function TeacherDashboard({ hello, smsText, today, memberId }: { hello: st
         ]}
       />
 
-      <div className="mt-5 grid gap-5 md:mt-6 md:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] md:gap-6 lg:grid-cols-1">
+      <div className="mt-5 grid gap-5 md:mt-6 md:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] md:gap-6">
         <Panel title="할 일">
           {!profile && (
             <TodoRow
@@ -123,8 +123,7 @@ async function TeacherDashboard({ hello, smsText, today, memberId }: { hello: st
           )}
         </Panel>
 
-        {/* PC 에서는 왼쪽 마이페이지 메뉴(app/account/layout.tsx)가 같은 일을 하므로 숨긴다 */}
-        <Panel title="바로가기" className="lg:hidden">
+        <Panel title="바로가기">
           <ShortcutRow href="/account/applications" label="관심 공고" info={`${savedJobs.length}건`} />
           <ShortcutRow href="/account/applications?tab=progress" label="지원·추천 현황" info={`진행 중 ${ongoing.length}건`} />
           <ShortcutRow href="/account/profile" label="내 프로필" info={profile ? "등록함" : "등록 전"} infoTone={profile ? undefined : "text-accent"} />
@@ -193,7 +192,7 @@ async function OrgDashboard({ hello, smsText }: { hello: string; smsText: string
         ]}
       />
 
-      <div className="mt-5 grid gap-5 md:mt-6 md:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] md:gap-6 lg:grid-cols-1">
+      <div className="mt-5 grid gap-5 md:mt-6 md:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] md:gap-6">
         <Panel title="최근 의뢰" more={requests.length > 0 ? { href: "/account/requests", label: "전체 보기" } : undefined}>
           {requests.slice(0, 4).map((r) => {
             const progress = requestProgress(r);
@@ -217,8 +216,7 @@ async function OrgDashboard({ hello, smsText }: { hello: string; smsText: string
           )}
         </Panel>
 
-        {/* PC 에서는 왼쪽 마이페이지 메뉴(app/account/layout.tsx)가 같은 일을 하므로 숨긴다 */}
-        <Panel title="바로가기" className="lg:hidden">
+        <Panel title="바로가기">
           <ShortcutRow href="/account/requests" label="내 의뢰" info={`${requests.length}건`} />
           <ShortcutRow href="/request" label="강사섭외 의뢰하기" />
           <ShortcutRow href="/guide" label="활용설명서" />
@@ -254,7 +252,7 @@ function SummaryBand({
 }) {
   return (
     <div className="mt-5 rounded-card bg-brand px-5 py-6 text-white md:mt-6 md:px-9 md:py-8">
-      <div className="grid gap-6 md:gap-7">
+      <div className="grid gap-6 md:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] md:items-center md:gap-10">
         <div className="flex items-center gap-5 md:gap-7">
           <div className="flex size-[104px] shrink-0 flex-col items-center justify-center rounded-full border-[12px] border-accent md:size-[148px] md:border-[16px]">
             <span className="nums text-[24px] leading-none font-black md:text-[36px]">{ring}</span>
@@ -271,7 +269,7 @@ function SummaryBand({
             </Link>
           </div>
         </div>
-        <dl className="grid grid-cols-2 gap-x-5 gap-y-4 md:grid-cols-4 md:gap-x-6">
+        <dl className="grid grid-cols-2 gap-x-5 gap-y-4 md:gap-x-7 md:gap-y-5">
           {stats.map((s) => (
             <div key={s.label} className="border-t-[3px] border-accent pt-2">
               <dt className="text-[12px] text-white/70 md:text-[13px]">{s.label}</dt>
@@ -285,9 +283,9 @@ function SummaryBand({
 }
 
 /** 흰 카드 한 칸 (제목 + 얇은 선으로 나눈 줄들) */
-function Panel({ title, more, className = "", children }: { title: string; more?: { href: string; label: string }; className?: string; children: ReactNode }) {
+function Panel({ title, more, children }: { title: string; more?: { href: string; label: string }; children: ReactNode }) {
   return (
-    <section className={`rounded-card border border-line bg-white px-5 pt-5 pb-1 md:px-6 md:pt-6 ${className}`}>
+    <section className="rounded-card border border-line bg-white px-5 pt-5 pb-1 md:px-6 md:pt-6">
       <div className="flex items-center justify-between gap-3 border-b-2 border-ink pb-3">
         <h2 className="text-[18px] font-bold tracking-tight text-ink md:text-[20px]">{title}</h2>
         {more && (
