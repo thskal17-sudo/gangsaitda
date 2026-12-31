@@ -19,7 +19,7 @@ export function AuthCard({
     <div className="mx-auto w-full max-w-[420px] md:pt-4">
       <h1 className="text-[26px] font-bold tracking-tight text-ink md:text-[30px]">{title}</h1>
       <p className="mt-1.5 text-sm leading-relaxed text-muted">{description}</p>
-      <div className="mt-5 rounded-card bg-white p-5 md:p-7">{children}</div>
+      <div className="mt-5 rounded-card border border-line bg-white p-5 md:p-7">{children}</div>
       <p className="mt-5 text-center text-sm text-muted">{footer}</p>
     </div>
   );

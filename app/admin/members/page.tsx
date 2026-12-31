@@ -78,7 +78,7 @@ export default async function AdminMembersPage({ searchParams }: PageProps<"/adm
 
       <dl className="mt-5 grid grid-cols-3 gap-3">
         {stats.map((s) => (
-          <div key={s.label} className="rounded-card bg-white p-4 md:p-5">
+          <div key={s.label} className="rounded-card border border-line bg-white p-4 md:p-5">
             <dt className="text-[13px] font-medium text-muted">{s.label}</dt>
             <dd className="nums mt-1 text-[26px] font-bold tracking-tight text-ink">
               {s.value}
@@ -89,7 +89,7 @@ export default async function AdminMembersPage({ searchParams }: PageProps<"/adm
         ))}
       </dl>
 
-      <div className="mt-6 rounded-card bg-white p-4 md:p-5">
+      <div className="mt-6 rounded-card border border-line bg-white p-4 md:p-5">
         <form action="/admin/members" className="flex gap-2">
           {smsOnly && <input type="hidden" name="sms" value="1" />}
           <input

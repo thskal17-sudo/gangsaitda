@@ -95,7 +95,7 @@ export default async function AdminRequestsPage({ searchParams }: PageProps<"/ad
 
       <dl className="mt-5 grid grid-cols-3 gap-3">
         {REQUEST_STATUSES.map((s) => (
-          <div key={s} className="rounded-card bg-white p-4 md:p-5">
+          <div key={s} className="rounded-card border border-line bg-white p-4 md:p-5">
             <dt className="text-[13px] font-medium text-muted">{s === "접수" ? "새 의뢰 (접수)" : s}</dt>
             <dd className={`nums mt-1 text-[26px] font-bold tracking-tight ${s === "접수" && count(s) > 0 ? "text-accent" : "text-ink"}`}>
               {count(s)}
@@ -142,7 +142,7 @@ export default async function AdminRequestsPage({ searchParams }: PageProps<"/ad
             href={c.href}
             aria-current={c.active ? "true" : undefined}
             className={`flex h-9 shrink-0 items-center rounded-badge px-4 text-[14px] font-semibold ${
-              c.active ? "bg-ink text-white" : "bg-white text-muted hover:text-ink"
+              c.active ? "bg-ink text-white" : "bg-bg text-muted hover:text-ink"
             }`}
           >
             {c.label}
@@ -155,7 +155,7 @@ export default async function AdminRequestsPage({ searchParams }: PageProps<"/ad
       </p>
 
       {shown.length === 0 ? (
-        <p className="mt-3 rounded-card bg-white p-5 text-center text-sm text-muted">
+        <p className="mt-3 rounded-card border border-line bg-white p-5 text-center text-sm text-muted">
           {filter || kind ? `조건에 맞는 의뢰가 없어요.` : "아직 받은 의뢰가 없어요."}
         </p>
       ) : (

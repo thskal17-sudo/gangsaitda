@@ -88,14 +88,14 @@ export default async function JobsPage({ searchParams }: PageProps<"/jobs">) {
 
       {/* 검색어·오늘 보기·지역은 서로 남긴다: 검색해도 지역 탭이 유지되고, 탭을 눌러도 검색어가 유지된다 */}
       <div className="mt-4 md:mt-6">
-        <JobSearch query={query} basePath="/jobs" keepParams={{ ...(onlyToday ? { view: "today" } : {}), ...(region ? { region } : {}) }} />
+        <JobSearch query={query} basePath="/jobs" surface="gray" keepParams={{ ...(onlyToday ? { view: "today" } : {}), ...(region ? { region } : {}) }} />
       </div>
       <div className="mt-3 md:mt-4">
         <RegionTabs active={region} counts={counts} total={total} basePath="/jobs" keepParams={{ ...(onlyToday ? { view: "today" } : {}), ...(query ? { q: query } : {}) }} />
       </div>
 
       {jobs.length === 0 ? (
-        <p className="mt-4 rounded-card bg-white p-5 text-sm text-muted">
+        <p className="mt-4 rounded-card border border-line bg-white p-5 text-sm text-muted">
           {query
             ? `'${query}' 에 맞는 공고가 없습니다. 다른 말로 찾아보거나 '지우기'를 눌러 전체 공고를 보세요.`
             : onlyToday

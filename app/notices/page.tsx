@@ -23,14 +23,14 @@ export default async function NoticesPage() {
       <p className="mt-1 text-sm text-muted">강사잇다 운영 소식과 안내를 알려 드려요.</p>
 
       {notices.length === 0 ? (
-        <div className="mt-5 rounded-card bg-white px-5 py-10 text-center text-[15px] text-muted md:mt-6">아직 공지사항이 없어요.</div>
+        <div className="mt-5 rounded-card border border-line bg-white px-5 py-10 text-center text-[15px] text-muted md:mt-6">아직 공지사항이 없어요.</div>
       ) : (
         <ul className="mt-5 flex flex-col gap-2 md:mt-6">
           {notices.map((n) => (
             <li key={n.id}>
               <Link
                 href={`/notices/${n.id}`}
-                className="group flex items-center justify-between gap-3 rounded-card bg-white px-5 py-4 md:px-6 md:py-5"
+                className="group flex items-center justify-between gap-3 rounded-card border border-line bg-white px-5 py-4 md:px-6 md:py-5"
               >
                 <span className="min-w-0 transition-transform duration-150 group-active:scale-[0.98]">
                   <span className="line-clamp-2 text-[16px] font-bold leading-snug tracking-tight text-ink md:text-[17px]">{n.title}</span>

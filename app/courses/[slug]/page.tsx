@@ -36,7 +36,7 @@ export default async function CoursePage({ params }: PageProps<"/courses/[slug]"
       </Link>
 
       {/* 첫 칸: 노란 띠 + 큰 제목 */}
-      <section className="overflow-hidden rounded-card bg-white">
+      <section className="overflow-hidden rounded-card border border-line bg-white">
         <div className={`${YELLOW} flex items-center justify-between px-5 py-4 md:px-8`}>
           <span className="text-[15px] font-bold text-ink md:text-[17px]">{d.series}</span>
           <span className="text-[15px] font-black tracking-tight text-ink md:text-[17px]">강사잇다</span>
@@ -56,7 +56,7 @@ export default async function CoursePage({ params }: PageProps<"/courses/[slug]"
       </section>
 
       {/* Exhibit 1. 이런 분께 */}
-      <section aria-labelledby="for-whom" className="rounded-card bg-white p-5 md:p-8">
+      <section aria-labelledby="for-whom" className="rounded-card border border-line bg-white p-5 md:p-8">
         <ExhibitLabel id="for-whom" n={1} title="이런 분께 딱 맞아요" />
         <ol className="divide-y divide-line">
           {d.forWhom.map((line, i) => (
@@ -69,7 +69,7 @@ export default async function CoursePage({ params }: PageProps<"/courses/[slug]"
       </section>
 
       {/* Exhibit 2. 커리큘럼 */}
-      <section aria-labelledby="curriculum-title" className="rounded-card bg-white p-5 md:p-8">
+      <section aria-labelledby="curriculum-title" className="rounded-card border border-line bg-white p-5 md:p-8">
         <h2 id="curriculum-title" className="text-[24px] leading-snug font-black tracking-tight text-ink md:text-[32px]">
           {d.curriculumTitle}
         </h2>
@@ -100,7 +100,7 @@ export default async function CoursePage({ params }: PageProps<"/courses/[slug]"
       </section>
 
       {/* 일시·신청 */}
-      <section aria-labelledby="schedule" className="rounded-card bg-white p-5 md:p-8">
+      <section aria-labelledby="schedule" className="rounded-card border border-line bg-white p-5 md:p-8">
         <h2 id="schedule" className="text-[13px] font-bold text-muted">
           일시 · 신청
         </h2>

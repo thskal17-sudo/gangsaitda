@@ -53,7 +53,7 @@ export default async function AdminNoticesPage({ searchParams }: PageProps<"/adm
       )}
 
       {!notices ? (
-        <div className="mt-5 rounded-card bg-white p-5 md:p-6">
+        <div className="mt-5 rounded-card border border-line bg-white p-5 md:p-6">
           <h2 className="text-[18px] font-bold tracking-tight">공지사항을 아직 쓸 수 없어요</h2>
           <p className="mt-2 text-[15px] leading-relaxed text-muted">
             Supabase 관리 화면 → SQL Editor 에 <code className="rounded bg-bg px-1.5 py-0.5 text-ink">supabase/notices.sql</code> 내용을
@@ -61,14 +61,14 @@ export default async function AdminNoticesPage({ searchParams }: PageProps<"/adm
           </p>
         </div>
       ) : notices.length === 0 ? (
-        <div className="mt-5 rounded-card bg-white p-5 text-[15px] text-muted md:p-6">아직 올린 공지가 없어요.</div>
+        <div className="mt-5 rounded-card border border-line bg-white p-5 text-[15px] text-muted md:p-6">아직 올린 공지가 없어요.</div>
       ) : (
         <ul className="mt-5 flex flex-col gap-2">
           {notices.map((n) => (
             <li key={n.id}>
               <Link
                 href={`/admin/notices/${n.id}`}
-                className="flex items-center justify-between gap-3 rounded-card bg-white px-5 py-4 transition-colors hover:bg-white/70"
+                className="flex items-center justify-between gap-3 rounded-card border border-line bg-white px-5 py-4 transition-colors hover:bg-white/70"
               >
                 <span className="min-w-0">
                   <span className="block truncate text-[16px] font-semibold text-ink">{n.title}</span>

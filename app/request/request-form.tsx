@@ -139,7 +139,7 @@ export default function RequestForm() {
 /** 의뢰서·공고를 담는 흰 카드 하나. 제목은 남색. */
 export function FormCard({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <section className="flex flex-col gap-4 rounded-card bg-white p-5 md:p-7">
+    <section className="flex flex-col gap-4 rounded-card border border-line bg-white p-5 md:p-7">
       <h2 className="text-[18px] font-bold tracking-tight text-brand">{title}</h2>
       {children}
     </section>
@@ -183,7 +183,7 @@ export function OrgTypePicker({ error, ...input }: { error?: string } & UseFormR
 
 function Sent({ onAgain }: { onAgain: () => void }) {
   return (
-    <section role="status" className="rounded-card bg-white p-6 text-center md:p-10">
+    <section role="status" className="rounded-card border border-line bg-white p-6 text-center md:p-10">
       <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-badge bg-brand/12 text-brand">
         <svg
           viewBox="0 0 24 24"

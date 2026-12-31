@@ -124,7 +124,7 @@ export default async function AdminThreadsPage({ searchParams }: PageProps<"/adm
         </p>
       )}
 
-      <div className="mt-5 rounded-card bg-white p-5 md:p-6">
+      <div className="mt-5 rounded-card border border-line bg-white p-5 md:p-6">
         <h2 className="text-[17px] font-bold">올릴 글</h2>
         <p className="mt-1 text-[14px] text-muted">
           홍보 담당이 쓴 글이 여기에 쌓여요. 읽고 고친 뒤 [올리기]를 눌러야 Threads 에 올라가요. 누르기 전에는 아무것도 올라가지 않아요.
@@ -183,7 +183,7 @@ export default async function AdminThreadsPage({ searchParams }: PageProps<"/adm
         </div>
       </div>
 
-      <div className="mt-5 rounded-card bg-white p-5 md:p-6">
+      <div className="mt-5 rounded-card border border-line bg-white p-5 md:p-6">
         <h2 className="text-[17px] font-bold">연결 상태</h2>
         <dl className="mt-3 divide-y divide-line">
           {rows.map((r) => (
@@ -216,7 +216,7 @@ export default async function AdminThreadsPage({ searchParams }: PageProps<"/adm
       </div>
 
       {status.keysSource !== "env" && (
-        <div className="mt-5 rounded-card bg-white p-5 md:p-6">
+        <div className="mt-5 rounded-card border border-line bg-white p-5 md:p-6">
           <h2 className="text-[17px] font-bold">Threads 앱 열쇠</h2>
           <p className="mt-1 text-[14px] text-muted">
             Meta 개발자 화면 → 이용 사례 &lsquo;Threads API 액세스&rsquo; → 설정에 있는 값이에요. 앱 설정의 &lsquo;앱 ID&rsquo;와는 달라요. 시크릿은 저장 뒤 다시 보여주지 않아요.
@@ -229,7 +229,7 @@ export default async function AdminThreadsPage({ searchParams }: PageProps<"/adm
         </div>
       )}
 
-      <div className="mt-5 rounded-card bg-white p-5 md:p-6">
+      <div className="mt-5 rounded-card border border-line bg-white p-5 md:p-6">
         <h2 className="text-[17px] font-bold">최근에 올린 공고</h2>
         {posts.length === 0 ? (
           <p className="mt-2 text-[14px] text-muted">아직 올린 공고가 없어요.</p>
@@ -250,7 +250,7 @@ export default async function AdminThreadsPage({ searchParams }: PageProps<"/adm
         )}
       </div>
 
-      <div className="mt-5 rounded-card bg-white p-5 text-[14px] leading-relaxed text-muted md:p-6">
+      <div className="mt-5 rounded-card border border-line bg-white p-5 text-[14px] leading-relaxed text-muted md:p-6">
         <h2 className="text-[15px] font-bold text-ink">처음 연결하는 순서</h2>
         <ol className="mt-2 list-decimal space-y-1 pl-5">
           <li>Meta 개발자 사이트에서 앱 만들기 → 사용 사례 &lsquo;Threads API 액세스&rsquo; → 권한 threads_basic, threads_content_publish 추가.</li>

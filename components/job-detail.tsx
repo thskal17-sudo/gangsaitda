@@ -30,7 +30,7 @@ export function FactList({ facts }: { facts: Fact[] }) {
  */
 export function TextSection({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <section className="rounded-card bg-white p-5 md:p-6">
+    <section className="rounded-card border border-line bg-white p-5 md:p-6">
       <h2 className="text-[17px] font-bold tracking-tight text-ink">{title}</h2>
       <div className="mt-2.5 text-[15px] leading-relaxed text-ink [overflow-wrap:anywhere]">{children}</div>
     </section>
@@ -170,7 +170,7 @@ export function MembersOnlyNotice({
   const query = `?next=${encodeURIComponent(next)}`;
 
   return (
-    <section className="rounded-card bg-white p-6 text-center md:p-10">
+    <section className="rounded-card border border-line bg-white p-6 text-center md:p-10">
       <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-badge bg-brand/12 text-brand">
         <svg
           viewBox="0 0 24 24"

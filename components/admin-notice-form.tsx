@@ -54,7 +54,7 @@ export default function AdminNoticeForm({ notice }: { notice?: { id: string; val
   const busy = isSubmitting || isSubmitSuccessful || deleting;
 
   return (
-    <form onSubmit={(e) => onSubmit(e).catch(() => {})} noValidate className="flex flex-col gap-4 rounded-card bg-white p-5 md:p-6">
+    <form onSubmit={(e) => onSubmit(e).catch(() => {})} noValidate className="flex flex-col gap-4 rounded-card border border-line bg-white p-5 md:p-6">
       <Field
         id="notice-title"
         label="제목"

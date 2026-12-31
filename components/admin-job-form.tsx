@@ -137,7 +137,7 @@ export default function JobForm({ job }: { job?: { id: string; values: JobInput 
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <section className="flex flex-col gap-4 rounded-card bg-white p-5 md:p-7">
+    <section className="flex flex-col gap-4 rounded-card border border-line bg-white p-5 md:p-7">
       <h2 className="text-[17px] font-bold tracking-tight text-ink">{title}</h2>
       {children}
     </section>

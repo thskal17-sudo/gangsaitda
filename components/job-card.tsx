@@ -76,7 +76,7 @@ export default function JobCard({
         href={`/jobs/${job.id}`}
         className="group block h-full rounded-card focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
       >
-        <article className="flex h-full flex-col rounded-card bg-white p-5 transition-transform duration-150 group-active:scale-[0.98]">
+        <article className="flex h-full flex-col rounded-card border border-line bg-white p-5 transition-transform duration-150 group-active:scale-[0.98]">
           {summary && (
             <div className={`mb-2.5 flex min-h-6 items-center gap-1.5 ${save ? "pr-9" : ""}`}>
               <DeadlineBadge daysLeft={daysBetween(today, summary.deadline)} soft />
