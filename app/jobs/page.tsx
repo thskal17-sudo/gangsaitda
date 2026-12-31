@@ -60,35 +60,50 @@ export default async function JobsPage({ searchParams }: PageProps<"/jobs">) {
     ...(query ? { q: query } : {}),
   };
 
+  // 오늘 보기 켜고 끄기 (검색어·지역은 남긴다)
+  const toggleParams = new URLSearchParams({ ...(onlyToday ? {} : { view: "today" }), ...(region ? { region } : {}), ...(query ? { q: query } : {}) });
+  const todayToggleHref = toggleParams.toString() ? `/jobs?${toggleParams}` : "/jobs";
+
   return (
     <section>
       <h1 className="text-[26px] font-bold leading-snug tracking-tight md:text-[30px]">
         {onlyToday ? "오늘 올라온 공고" : "채용정보"}
       </h1>
-      <div className="mt-1 flex items-center justify-between gap-3">
-        <p className="text-sm text-muted">
-          {query ? (
-            <>
-              <span className="font-semibold text-ink">&lsquo;{query}&rsquo;</span> 검색 결과{region ? ` (${region})` : ""}{" "}
-            </>
-          ) : (
-            <>
-              {region ? `${region} ` : ""}
-              {onlyToday ? "오늘 올라온 공고" : "지원가능한 공고"}{" "}
-            </>
-          )}
-          <span className="nums font-semibold text-ink">{jobs.length}</span>건
-        </p>
-        {onlyToday && (
-          <Link href="/jobs" className="text-sm font-semibold text-brand hover:underline">
-            전체 공고 보기
-          </Link>
+      <p className="mt-1.5 text-sm text-muted md:text-[15px]">
+        {query ? (
+          <>
+            <span className="font-semibold text-ink">&lsquo;{query}&rsquo;</span> 검색 결과{region ? ` (${region})` : ""}{" "}
+          </>
+        ) : (
+          <>
+            {region ? `${region} ` : ""}
+            {onlyToday ? "오늘 올라온 공고" : "지원가능한 공고"}{" "}
+          </>
         )}
-      </div>
+        <span className="nums font-bold text-brand">{jobs.length}</span>건 · 마감 가까운 순
+      </p>
 
-      {/* 검색어·오늘 보기·지역은 서로 남긴다: 검색해도 지역 탭이 유지되고, 탭을 눌러도 검색어가 유지된다 */}
-      <div className="mt-4 md:mt-6">
-        <JobSearch query={query} basePath="/jobs" surface="gray" keepParams={{ ...(onlyToday ? { view: "today" } : {}), ...(region ? { region } : {}) }} />
+      {/* 검색어·오늘 보기·지역은 서로 남긴다: 검색해도 지역 탭이 유지되고, 탭을 눌러도 검색어가 유지된다.
+          오른쪽(휴대폰은 아래) 버튼: 오늘 올라온 공고만 보기 ↔ 전체 공고 보기 */}
+      <div className="mt-4 flex flex-col gap-2 md:mt-6 md:flex-row md:items-center md:gap-3">
+        <div className="min-w-0 flex-1">
+          <JobSearch
+            query={query}
+            basePath="/jobs"
+            surface="blue"
+            placeholder="강의 분야, 기관, 지역으로 찾기"
+            keepParams={{ ...(onlyToday ? { view: "today" } : {}), ...(region ? { region } : {}) }}
+          />
+        </div>
+        <Link
+          href={todayToggleHref}
+          aria-pressed={onlyToday}
+          className={`flex h-11 shrink-0 items-center justify-center self-start rounded-control border px-4 text-[14px] font-bold transition-colors md:h-14 md:self-auto md:px-5 md:text-[15px] ${
+            onlyToday ? "border-brand bg-brand text-white hover:bg-brand/90" : "border-line bg-white text-brand hover:border-brand/40"
+          }`}
+        >
+          {onlyToday ? "전체 공고 보기" : "오늘 올라온 공고"}
+        </Link>
       </div>
       <div className="mt-3 md:mt-4">
         <RegionTabs active={region} counts={counts} total={total} basePath="/jobs" keepParams={{ ...(onlyToday ? { view: "today" } : {}), ...(query ? { q: query } : {}) }} />
