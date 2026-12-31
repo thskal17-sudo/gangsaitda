@@ -56,3 +56,51 @@ body {
 body:has([data-home]) {
   background: #ffffff;
 }
+
+/* 머리 로고 타자기 효과: 사이트를 처음 열거나 새로고침할 때 한 번만 (머리 띠는 화면을 옮겨도 다시 그려지지 않는다).
+   로고 그림을 왼쪽부터 글자 단위로 드러낸다 — 강(0~22%) · 사(~45%) · 잇(~76%) · 다(100%). 커서는 드러난 끝을 따라가다 3번 깜빡이고 사라진다.
+   '동작 줄이기'를 켰으면 움직이지 않고 바로 로고만 보인다. (app/layout.tsx) */
+.logo-type img {
+  animation: logo-type 1s step-end both;
+}
+.logo-cursor {
+  position: absolute;
+  top: 8%;
+  bottom: 8%;
+  left: 0;
+  width: 2px;
+  margin-left: 3px;
+  border-radius: 1px;
+  background: var(--brand);
+  opacity: 0;
+  pointer-events: none;
+  animation:
+    logo-cursor-move 1s step-end both,
+    logo-cursor-blink 0.4s 1s step-end 3,
+    logo-cursor-hide 0.01s 2.2s forwards;
+}
+@keyframes logo-type {
+  0% { clip-path: inset(0 100% 0 0); }
+  15% { clip-path: inset(0 78.2% 0 0); }
+  37% { clip-path: inset(0 55% 0 0); }
+  59% { clip-path: inset(0 23.5% 0 0); }
+  81%, 100% { clip-path: inset(0 0 0 0); }
+}
+@keyframes logo-cursor-move {
+  0% { left: 0; opacity: 1; }
+  15% { left: 21.8%; opacity: 1; }
+  37% { left: 45%; opacity: 1; }
+  59% { left: 76.5%; opacity: 1; }
+  81%, 100% { left: 100%; opacity: 1; }
+}
+@keyframes logo-cursor-blink {
+  0% { left: 100%; opacity: 0; }
+  50% { left: 100%; opacity: 1; }
+}
+@keyframes logo-cursor-hide {
+  to { left: 100%; opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .logo-type img { animation: none; }
+  .logo-cursor { display: none; }
+}
