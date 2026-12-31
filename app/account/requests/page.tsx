@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import MemberTypeNotice from "@/components/member-type-notice";
 import { formatKoreanDate } from "@/lib/date";
 import { getCurrentMember, getMemberType } from "@/lib/member";
-import { type MyRequest, getMyRequests } from "@/lib/my-requests";
+import { type MyRequest, getMyRequests, requestProgress } from "@/lib/my-requests";
 
 export const metadata: Metadata = { title: "내 의뢰", robots: { index: false, follow: false } };
 
@@ -61,21 +61,7 @@ export default async function MyRequestsPage() {
 
 /** 의뢰 한 줄: 지금 어디까지 왔는지 한눈에 */
 function RequestLink({ request: r }: { request: MyRequest }) {
-  const progress = r.status === "완료"
-    ? { text: "섭외 완료", className: "bg-ink text-white" }
-    : r.kind === "직접" && r.postingStatus === "검토 중"
-    ? { text: "공고 검토 중", className: "bg-bg text-muted" }
-    : r.kind === "직접" && r.postingStatus === "반려"
-    ? { text: "공고를 고쳐 주세요", className: "bg-warn/10 text-warn" }
-    : !r.verified
-    ? { text: "운영자가 확인하고 있어요", className: "bg-bg text-muted" }
-    : r.confirmedCount > 0
-      ? { text: `섭외 확정 ${r.confirmedCount}명`, className: "bg-ok text-white" }
-      : r.moreRequested
-        ? { text: "다른 강사를 찾고 있어요", className: "bg-accent/10 text-accent" }
-        : r.matchCount > 0
-          ? { text: `추천 강사 ${r.matchCount}명`, className: "bg-brand text-white" }
-          : { text: "강사님을 찾고 있어요", className: "bg-brand/10 text-brand" };
+  const progress = requestProgress(r);
 
   return (
     <Link href={`/account/requests/${r.id}`} className="group block rounded-card border border-line bg-white p-5 transition-transform active:scale-[0.99] md:p-6">

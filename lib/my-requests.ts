@@ -180,3 +180,22 @@ export async function getMyRequestMatches(requestId: string): Promise<MyMatch[]>
     applyMessage: m.apply_message?.trim() || undefined,
   }));
 }
+
+/** 의뢰가 지금 어디까지 왔는지 (내 의뢰 목록·마이페이지의 작은 표시). text: 보이는 말, className: 색 */
+export function requestProgress(r: MyRequest): { text: string; className: string } {
+  return r.status === "완료"
+    ? { text: "섭외 완료", className: "bg-ink text-white" }
+    : r.kind === "직접" && r.postingStatus === "검토 중"
+    ? { text: "공고 검토 중", className: "bg-bg text-muted" }
+    : r.kind === "직접" && r.postingStatus === "반려"
+    ? { text: "공고를 고쳐 주세요", className: "bg-warn/10 text-warn" }
+    : !r.verified
+    ? { text: "운영자가 확인하고 있어요", className: "bg-bg text-muted" }
+    : r.confirmedCount > 0
+      ? { text: `섭외 확정 ${r.confirmedCount}명`, className: "bg-ok text-white" }
+      : r.moreRequested
+        ? { text: "다른 강사를 찾고 있어요", className: "bg-accent/10 text-accent" }
+        : r.matchCount > 0
+          ? { text: `추천 강사 ${r.matchCount}명`, className: "bg-brand text-white" }
+          : { text: "강사님을 찾고 있어요", className: "bg-brand/10 text-brand" };
+}
