@@ -13,7 +13,6 @@ import { countByRegion, parseRegionParam, regionGroupOfJob } from "@/lib/regions
 import { type SavedJob, getMySavedJobs } from "@/lib/saved-jobs";
 import AutoScrollRow from "@/components/auto-scroll-row";
 import HomeHero from "@/components/home-hero";
-import JobSearch from "@/components/job-search";
 import SaveJobButton from "@/components/save-job-button";
 import RegionTabs from "@/components/region-tabs";
 
@@ -96,51 +95,21 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
         />
       </section>
 
-      {/* ③ 바로가기. PC 에서는 나란히
-          비회원: 강사 가입 + 강사섭외 / 강사 회원: 내 프로필 + 내 지원 현황 / 기관 회원: 강사섭외 의뢰 + 내 의뢰
-          (회원 종류를 모르면 예전처럼 내 프로필 + 강사섭외) */}
-      <div className="mt-8 grid grid-cols-1 gap-3 md:mt-14 md:grid-cols-2 md:gap-6">
-        {memberType === "기관" ? (
-          <>
-            <ShortcutBox href="/request" title="강사가 필요하신가요?" description="학교·기관 강사섭외 의뢰하기" highlight />
-            <ShortcutBox href="/account/requests" title="내 의뢰" description="보낸 의뢰와 추천 강사 보기" />
-          </>
-        ) : (
-          <>
-            {member ? (
-              <ShortcutBox
-                href="/account/profile"
-                title="섭외받을 프로필을 등록해보세요"
-                description="기관 의뢰가 오면 운영자가 골라 전달해 드려요"
-                highlight
-              />
-            ) : (
-              <ShortcutBox
-                href="/signup"
-                title="강사로 활동하고 계신가요?"
-                description="무료 가입하면 기관·마감일·지원 방법까지 볼 수 있어요"
-                highlight
-              />
-            )}
-            {memberType === "강사" && (
-              <ShortcutBox href="/account/applications" title="내 지원 현황" description="담아 둔 관심 공고와 지원·추천 진행 보기" />
-            )}
-            {memberType !== "강사" && (
-              <ShortcutBox href="/request" title="강사가 필요하신가요?" description="학교·기관 강사섭외 의뢰하기" />
-            )}
-          </>
-        )}
-      </div>
-
-
-      {/* ④ 공고 표 (마감 가까운 순) */}
-      <section aria-label="마감이 가까운 공고" className="mt-9 md:mt-16">
-        {/* 검색칸: 홈은 7건만 보여주므로, 검색하면 공고 화면(/jobs)으로 가서 결과를 모두 보여준다. 고른 지역은 같이 넘긴다. */}
-        <div className="mb-3 md:mb-4">
-          <JobSearch query="" basePath="/jobs" keepParams={region ? { region } : {}} surface="gray" />
-        </div>
-        <div className="mb-4 md:mb-6">
-          <RegionTabs active={region} counts={countByRegion(openJobs)} total={openJobs.length} basePath="/" />
+      {/* ③ 마감이 가까운 공고 (교육과정 바로 아래). 제목 + '지역' 칩 + 공고 표. 검색은 맨 위 검색칸에서 */}
+      <section id="home-jobs" aria-labelledby="home-jobs-title" className="mt-10 scroll-mt-20 md:mt-16">
+        <h2 id="home-jobs-title" className="text-[20px] leading-snug font-black tracking-tight md:text-[24px]">
+          마감이 가까운 공고를 지금 확인해 보세요.
+        </h2>
+        <div className="mt-3 mb-4 flex items-center gap-3 md:mt-4 md:mb-6">
+          <span className="shrink-0 text-[13px] font-bold text-ink">지역</span>
+          <RegionTabs
+            active={region}
+            counts={countByRegion(openJobs)}
+            total={openJobs.length}
+            basePath="/"
+            variant="small"
+            anchor="home-jobs"
+          />
         </div>
         <JobTableHead isMember={member !== null} withStar={showStar} />
         {homeJobs.length === 0 ? (
@@ -175,6 +144,42 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
           {!member && <ButtonLink href="/signup">무료 회원가입</ButtonLink>}
         </div>
       </section>
+
+      {/* ④ 바로가기 (맨 아래). PC 에서는 나란히
+          비회원: 강사 가입 + 강사섭외 / 강사 회원: 내 프로필 + 내 지원 현황 / 기관 회원: 강사섭외 의뢰 + 내 의뢰
+          (회원 종류를 모르면 예전처럼 내 프로필 + 강사섭외) */}
+      <div className="mt-10 grid grid-cols-1 gap-3 md:mt-16 md:grid-cols-2 md:gap-6">
+        {memberType === "기관" ? (
+          <>
+            <ShortcutBox href="/request" title="강사가 필요하신가요?" description="학교·기관 강사섭외 의뢰하기" highlight />
+            <ShortcutBox href="/account/requests" title="내 의뢰" description="보낸 의뢰와 추천 강사 보기" />
+          </>
+        ) : (
+          <>
+            {member ? (
+              <ShortcutBox
+                href="/account/profile"
+                title="섭외받을 프로필을 등록해보세요"
+                description="기관 의뢰가 오면 운영자가 골라 전달해 드려요"
+                highlight
+              />
+            ) : (
+              <ShortcutBox
+                href="/signup"
+                title="강사로 활동하고 계신가요?"
+                description="무료 가입하면 기관·마감일·지원 방법까지 볼 수 있어요"
+                highlight
+              />
+            )}
+            {memberType === "강사" && (
+              <ShortcutBox href="/account/applications" title="내 지원 현황" description="담아 둔 관심 공고와 지원·추천 진행 보기" />
+            )}
+            {memberType !== "강사" && (
+              <ShortcutBox href="/request" title="강사가 필요하신가요?" description="학교·기관 강사섭외 의뢰하기" />
+            )}
+          </>
+        )}
+      </div>
     </div>
   );
 }
