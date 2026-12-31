@@ -28,29 +28,11 @@ export default async function RequestPage({ searchParams }: PageProps<"/request"
       <h1 className="text-[26px] font-bold leading-snug tracking-tight md:text-[30px]">강사섭외</h1>
       <p className="mt-1.5 text-[15px] leading-relaxed text-muted">강사가 필요한 학교·기관은 두 가지 방법 중에 골라 주세요.</p>
 
-      <div className="mt-6 grid gap-7 lg:mt-8 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1fr)] lg:gap-14">
-        {/* 왼쪽: 한 줄 소개 · 진행 순서 · 방법 고르기 · 활용설명서 (큰 화면에서는 따라 내려온다) */}
+      <div className="mt-6 grid gap-7 lg:mt-8 lg:grid-cols-[340px_minmax(0,1fr)] lg:gap-10">
+        {/* 왼쪽: 방법 고르기 · 활용설명서 (큰 화면에서는 따라 내려온다) */}
         <div className="lg:sticky lg:top-24 lg:self-start">
-          <h2 className="text-[24px] font-bold leading-[1.35] tracking-tight text-ink md:text-[28px]">
-            의뢰서 한 장이면
-            <br />
-            강사 찾기는 <span className="text-accent">강사잇다</span>가
-          </h2>
-          <ol className="mt-6 flex flex-col gap-5">
-            {STEPS.map((step, i) => (
-              <li key={step.title} className="flex items-start gap-3.5">
-                <span className="nums flex h-8 w-8 shrink-0 items-center justify-center rounded-badge bg-brand text-[14px] font-bold text-white">
-                  {i + 1}
-                </span>
-                <span className="min-w-0">
-                  <span className="block text-[16px] font-bold tracking-tight text-ink">{step.title}</span>
-                  <span className="mt-0.5 block text-[14px] leading-snug text-muted">{step.description}</span>
-                </span>
-              </li>
-            ))}
-          </ol>
           {/* 강사를 구하는 길 두 가지 (PC 에서는 위아래로) */}
-          <div className="mt-7 grid grid-cols-2 gap-2.5 lg:grid-cols-1" role="tablist" aria-label="강사 구하는 방법">
+          <div className="grid grid-cols-2 gap-2.5 lg:grid-cols-1" role="tablist" aria-label="강사 구하는 방법">
             <WayTab href="/request" active={!direct} title="강사잇다에 맡기기" description="의뢰서만 보내면 강사잇다가 공고를 올려 모집해 드려요" />
             <WayTab
               href="/request?type=direct"
@@ -104,13 +86,6 @@ export default async function RequestPage({ searchParams }: PageProps<"/request"
     </section>
   );
 }
-
-/** 왼쪽 진행 순서 (운영자 추천은 내세우지 않는다) */
-const STEPS = [
-  { title: "의뢰서 보내기", description: "필요한 분야·일정·대상을 적어 주세요" },
-  { title: "공고 올리고 지원 받기", description: "강사잇다가 공고를 올려 강사님 지원을 받아요" },
-  { title: "강사 확정", description: "마음에 드는 강사를 고르면 연락처를 알려 드려요" },
-];
 
 /** 강사 구하는 방법 고르기 (탭처럼 보이는 링크) */
 function WayTab({ href, active, title, description }: { href: string; active: boolean; title: string; description: string }) {
