@@ -29,7 +29,7 @@ export default async function RequestPage({ searchParams }: PageProps<"/request"
       <p className="mt-1.5 text-[15px] leading-relaxed text-muted">강사가 필요한 학교·기관은 두 가지 방법 중에 골라 주세요.</p>
 
       <div className="mt-6 grid gap-7 lg:mt-8 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1fr)] lg:gap-14">
-        {/* 왼쪽: 한 줄 소개 · 진행 순서 · 활용설명서 (큰 화면에서는 따라 내려온다) */}
+        {/* 왼쪽: 한 줄 소개 · 진행 순서 · 방법 고르기 · 활용설명서 (큰 화면에서는 따라 내려온다) */}
         <div className="lg:sticky lg:top-24 lg:self-start">
           <h2 className="text-[24px] font-bold leading-[1.35] tracking-tight text-ink md:text-[28px]">
             의뢰서 한 장이면
@@ -49,10 +49,20 @@ export default async function RequestPage({ searchParams }: PageProps<"/request"
               </li>
             ))}
           </ol>
+          {/* 강사를 구하는 길 두 가지 (PC 에서는 위아래로) */}
+          <div className="mt-7 grid grid-cols-2 gap-2.5 lg:grid-cols-1" role="tablist" aria-label="강사 구하는 방법">
+            <WayTab href="/request" active={!direct} title="강사잇다에 맡기기" description="의뢰서만 보내면 강사잇다가 공고를 올려 모집해 드려요" />
+            <WayTab
+              href="/request?type=direct"
+              active={direct}
+              title="공고만 올리기"
+              description="공고를 쓰면 확인 뒤 채용정보에 올려요. 지원자는 내 의뢰에서 봐요"
+            />
+          </div>
           {/* 활용설명서: 기관 담당자 회원만 본다 (/guide). 나머지에게는 가입하면 볼 수 있다는 안내 */}
           <Link
             href="/guide"
-            className="group mt-7 flex items-center gap-4 rounded-card bg-white p-5 transition-transform duration-150 active:scale-[0.98]"
+            className="group mt-2.5 flex items-center gap-4 rounded-card bg-white p-5 transition-transform duration-150 active:scale-[0.98]"
           >
             <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-control bg-brand/10 text-brand">
               <BookIcon />
@@ -67,18 +77,9 @@ export default async function RequestPage({ searchParams }: PageProps<"/request"
           </Link>
         </div>
 
-        {/* 오른쪽: 강사를 구하는 길 두 가지 + 의뢰서(또는 공고) */}
+        {/* 오른쪽: 의뢰서(또는 공고) */}
         <div className="min-w-0">
-          <div className="grid grid-cols-2 gap-2.5" role="tablist" aria-label="강사 구하는 방법">
-            <WayTab href="/request" active={!direct} title="강사잇다에 맡기기" description="의뢰서만 보내면 강사잇다가 공고를 올려 모집해 드려요" />
-            <WayTab
-              href="/request?type=direct"
-              active={direct}
-              title="공고만 올리기"
-              description="공고를 쓰면 확인 뒤 채용정보에 올려요. 지원자는 내 의뢰에서 봐요"
-            />
-          </div>
-          <div className="mt-4">
+          <div>
             {member && memberType === "강사" ? (
               <MemberTypeNotice need="기관" />
             ) : member ? (
