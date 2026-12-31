@@ -19,8 +19,8 @@ export default function JobSearch({
   basePath: string;
   /** 같이 남겨야 하는 주소 값 (예: { region: "부산" }) */
   keepParams?: Record<string, string>;
-  /** 바탕이 흰 화면(홈)에서는 "gray" 로 두어 칸이 보이게 한다 */
-  surface?: "white" | "gray";
+  /** 칸 바탕: "white"(색 있는 판 위, 홈 첫 화면), "gray"(흰 화면), "blue"(옅은 파란빛, 채용정보) */
+  surface?: "white" | "gray" | "blue";
   /** 검색칸 안내 글 */
   placeholder?: string;
 }) {
@@ -55,7 +55,7 @@ export default function JobSearch({
         autoComplete="off"
         maxLength={50}
         className={`block h-12 w-full rounded-control border-2 border-transparent pr-20 pl-11 text-[16px] text-ink transition-colors outline-none placeholder:text-muted/70 focus:border-brand md:h-14 ${
-          surface === "gray" ? "bg-bg focus:bg-white" : "bg-white"
+          surface === "gray" ? "bg-bg focus:bg-white" : surface === "blue" ? "bg-[#EEF2FA] focus:bg-white" : "bg-white"
         }`}
       />
       <div className="absolute top-1/2 right-2 flex -translate-y-1/2 items-center gap-1">
