@@ -6,7 +6,7 @@ import { type CourseDetail, courseBySlug } from "@/lib/courses";
 import { todayInSeoul } from "@/lib/date";
 
 /*
- * 교육 소개 화면 (/courses/주소이름). 홈 '강사 경력에 더하는 교육과정' 카드를 누르면 온다.
+ * 교육 소개 화면 (/courses/주소이름). 홈 '강사잇다 레터' 카드를 누르면 온다.
  * 내용은 lib/courses.ts 의 detail 에서 정한다. 보고서처럼 노란 띠·표(Exhibit) 모양.
  * 신청 마감일(until)이 지나면 화면은 그대로 두고 '지난 교육' 안내를 띄우며 신청 버튼을 뺀다.
  */

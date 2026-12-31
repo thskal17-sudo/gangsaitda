@@ -70,10 +70,10 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
       {/* ①-1 관심 공고 마감 임박 (강사 회원, 해당 공고가 있을 때만) */}
       {urgentSaved.length > 0 && <SavedDeadlineBox jobs={urgentSaved} today={today} />}
 
-      {/* ② 교육과정: 제목 + 전체 보기, 아래에 저절로 천천히 옆으로 흐르는 한 줄 (마우스를 올리거나 누르면 멈춤, 휴대폰은 손으로 밀기도 됨).
+      {/* ② 강사잇다 레터 (교육과정·광고 카드): 제목 + 전체 보기, 아래에 저절로 천천히 옆으로 흐르는 한 줄 (마우스를 올리거나 누르면 멈춤, 휴대폰은 손으로 밀기도 됨).
           PC 는 3장씩 보인다 */}
       <section aria-labelledby="courses-title" className="mt-8 md:mt-12">
-        <SectionHead id="courses-title" title="강사 경력에 더하는 교육과정" href="/certificates" />
+        <SectionHead id="courses-title" title="강사잇다 레터" href="/certificates" />
         <AutoScrollRow
           items={courses.map((course, i) => (
             <CourseCard key={i} course={course} />
