@@ -36,6 +36,8 @@
 
 body {
   background: #fff;
+  /* 화면 양 끝까지 퍼지는 배경(홈 첫 화면 그라데이션)이 가로 스크롤을 만들지 않게 (clip 은 위쪽 띠 고정을 깨지 않는다) */
+  overflow-x: clip;
   color: var(--ink);
   /* 한글은 단어 중간에서 줄바꿈되지 않게 한다. */
   word-break: keep-all;
