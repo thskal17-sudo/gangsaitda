@@ -3,6 +3,7 @@ import Link from "next/link";
 import { connection } from "next/server";
 import JobCard from "@/components/job-card";
 import JobSearch from "@/components/job-search";
+import Pagination, { parsePageParam } from "@/components/pagination";
 import RegionTabs from "@/components/region-tabs";
 import { todayInSeoul } from "@/lib/date";
 import { matchesQuery, parseQueryParam, queryWords } from "@/lib/job-search";
@@ -13,10 +14,14 @@ import { countByRegion, parseRegionParam, regionGroupOfJob } from "@/lib/regions
 
 export const metadata: Metadata = { title: "채용정보" };
 
+/** 한 페이지에 보여 주는 공고 수 (PC 2칸·3칸 배치에 나눠떨어지게) */
+const PAGE_SIZE = 24;
+
 /**
  * 공고 목록. 주소 끝에 ?view=today 가 붙으면 '오늘 올라온 공고'만 보여준다 (홈에서 들어옴).
  * ?region=부산 이 붙으면 그 권역만 보여준다 (지역 탭, lib/regions.ts).
  * ?q=검색어 가 붙으면 그 말이 들어간 공고만 보여준다 (검색칸, lib/job-search.ts).
+ * ?page=2 가 붙으면 그 페이지의 공고 24건을 보여준다 (components/pagination.tsx). 탭·검색어를 바꾸면 1페이지로 돌아간다.
  */
 export default async function JobsPage({ searchParams }: PageProps<"/jobs">) {
   // 오늘 날짜와 로그인 상태에 따라 달라지므로, 열 때마다 새로 그린다.
@@ -45,6 +50,15 @@ export default async function JobsPage({ searchParams }: PageProps<"/jobs">) {
   const counts = countByRegion(jobs);
   const total = jobs.length;
   if (region) jobs = jobs.filter((job) => regionGroupOfJob(job) === region);
+  // 페이지: 없는 페이지(?page=99)면 마지막 페이지를 보여준다
+  const totalPages = Math.max(1, Math.ceil(jobs.length / PAGE_SIZE));
+  const page = Math.min(parsePageParam(params.page), totalPages);
+  const pageJobs = jobs.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
+  const listParams: Record<string, string> = {
+    ...(onlyToday ? { view: "today" } : {}),
+    ...(region ? { region } : {}),
+    ...(query ? { q: query } : {}),
+  };
 
   return (
     <section>
@@ -92,7 +106,7 @@ export default async function JobsPage({ searchParams }: PageProps<"/jobs">) {
         </p>
       ) : (
         <ul className="mt-4 grid grid-cols-1 gap-3 md:mt-6 md:grid-cols-2 md:gap-4 lg:grid-cols-3">
-          {jobs.map((job) => (
+          {pageJobs.map((job) => (
             <li key={job.id}>
               <JobCard
                 job={job}
@@ -103,6 +117,7 @@ export default async function JobsPage({ searchParams }: PageProps<"/jobs">) {
           ))}
         </ul>
       )}
+      <Pagination page={page} totalPages={totalPages} basePath="/jobs" keepParams={listParams} />
     </section>
   );
 }
