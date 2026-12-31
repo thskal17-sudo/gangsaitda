@@ -57,10 +57,13 @@ body:has([data-home]) {
   background: #ffffff;
 }
 
-/* 홈 첫 화면: 맨 위에 있을 때는 위쪽 띠(로고·메뉴)를 투명하게 해 그라데이션이 띠 뒤까지 이어져 보이게 하고,
-   내리면 80px 사이에 원래의 흰 띠로 돌아온다. 이 기능이 없는 브라우저는 예전처럼 늘 흰 띠. (components/home-hero.tsx) */
+/* 맨 위 그라데이션이 있는 화면(홈 첫 화면, 채용정보·자기개발·강사섭외·공지사항): 맨 위에 있을 때는 위쪽 띠(로고·메뉴)를 투명하게 해
+   그라데이션이 띠 뒤까지 이어져 보이게 하고, 내리면 80px 사이에 원래의 흰 띠로 돌아온다.
+   이 기능이 없는 브라우저는 예전처럼 늘 흰 띠. (components/home-hero.tsx, components/page-gradient.tsx) */
 @supports (animation-timeline: scroll()) {
   body:has([data-hero-gradient]) .site-header {
+    /* 스크롤할 것이 없는 짧은 화면(애니메이션이 동작하지 않음)에서도 띠가 투명하게 */
+    background-color: transparent;
     animation: site-header-solid linear both;
     animation-timeline: scroll(root);
     animation-range: 0 80px;
