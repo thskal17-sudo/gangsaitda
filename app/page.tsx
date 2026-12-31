@@ -12,6 +12,7 @@ import { type NoticeSummary, getRecentNotices } from "@/lib/notices";
 import { countByRegion, parseRegionParam, regionGroupOfJob } from "@/lib/regions";
 import { type SavedJob, getMySavedJobs } from "@/lib/saved-jobs";
 import { INSTRUCTOR_COUNT_LABEL, SOURCE_COUNT_LABEL } from "@/lib/site";
+import CountUp from "@/components/count-up";
 import JobSearch from "@/components/job-search";
 import SaveJobButton from "@/components/save-job-button";
 import RegionTabs from "@/components/region-tabs";
@@ -83,7 +84,7 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
             <li key={t.label} className="rounded-card border border-black/[0.06] bg-box px-3 py-4 md:px-7 md:py-7">
               <p className="text-[11px] font-semibold text-muted md:text-[14px]">{t.label}</p>
               <p className={`nums mt-1 text-[26px] leading-none font-black tracking-tight md:mt-2 md:text-[44px] ${t.tone}`}>
-                {t.value}
+                <CountValue value={t.value} />
                 {t.unit && <span className="ml-0.5 text-[13px] md:text-[18px]">{t.unit}</span>}
               </p>
             </li>
@@ -521,4 +522,14 @@ function RecentNotices({ notices, today }: { notices: NoticeSummary[]; today: st
 function shortDate(date: string, today: string): string {
   const [y, m, d] = date.split("-");
   return y === today.slice(0, 4) ? `${m}.${d}` : `${y}.${m}.${d}`;
+}
+
+/**
+ * 홈 첫 화면 숫자 칸의 숫자: 0 부터 올라간다 (components/count-up.tsx).
+ * "700+" 처럼 글자가 섞인 값은 숫자 부분만 올라가고 뒤 글자는 그대로. 숫자로 시작하지 않으면 그대로 보여 준다.
+ */
+function CountValue({ value }: { value: number | string }) {
+  if (typeof value === "number") return <CountUp value={value} />;
+  const m = value.match(/^([\d,]+)(.*)$/);
+  return m ? <CountUp value={Number(m[1].replace(/,/g, ""))} suffix={m[2]} /> : <>{value}</>;
 }
