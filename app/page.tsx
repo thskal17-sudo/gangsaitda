@@ -12,6 +12,7 @@ import { type NoticeSummary, getRecentNotices } from "@/lib/notices";
 import { countByRegion, parseRegionParam, regionGroupOfJob } from "@/lib/regions";
 import { type SavedJob, getMySavedJobs } from "@/lib/saved-jobs";
 import { INSTRUCTOR_COUNT_LABEL, SOURCE_COUNT_LABEL } from "@/lib/site";
+import AutoScrollRow from "@/components/auto-scroll-row";
 import CountUp from "@/components/count-up";
 import JobSearch from "@/components/job-search";
 import SaveJobButton from "@/components/save-job-button";
@@ -143,14 +144,14 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
       {/* ③ 교육과정 */}
       <section aria-labelledby="courses-title" className="mt-8 md:mt-12">
         <SectionHead id="courses-title" title="강사 경력에 더하는 교육과정" href="/certificates" />
-        {/* 휴대폰: 옆으로 밀어 보는 한 줄 / PC: 3칸 */}
-        <ul className="-mr-4 mt-3.5 flex snap-x gap-3 overflow-x-auto pr-4 pb-1 md:mr-0 md:mt-5 md:grid md:grid-cols-3 md:gap-8 md:overflow-visible md:p-0">
-          {courses.map((course, i) => (
-            <li key={i} className="w-60 shrink-0 snap-start md:w-auto">
-              <CourseCard course={course} />
-            </li>
+        {/* 저절로 천천히 옆으로 흐르는 한 줄 (마우스를 올리거나 누르면 멈춤, 휴대폰은 손으로 밀기도 됨). PC 는 3장씩 보인다 */}
+        <AutoScrollRow
+          items={courses.map((course, i) => (
+            <CourseCard key={i} course={course} />
           ))}
-        </ul>
+          listClassName="-mr-4 mt-3.5 flex gap-3 overflow-x-auto pr-4 pb-1 md:mr-0 md:mt-5 md:gap-8 md:pr-0 md:pb-0"
+          itemClassName="w-60 shrink-0 snap-start md:w-[calc((100%-4rem)/3)]"
+        />
       </section>
 
       {/* ④ 공고 표 (마감 가까운 순) */}
