@@ -10,7 +10,7 @@ const RESUME_DELAY = 1500;
 const COPIES = 3;
 
 /**
- * 저절로 천천히 옆으로 흐르는 카드 줄 (홈 '강사잇다 레터'(예전 이름 '강사 경력에 더하는 교육과정')).
+ * 저절로 천천히 옆으로 흐르는 카드 줄 (홈 '강사잇다 레터'(예전 이름 '강사 경력에 더하는 교육과정'), 홈 첫 화면 인기 키워드).
  * - 카드 묶음을 이어 붙여, 마지막 카드 뒤에 첫 카드가 끊김 없이 다시 나온다 (뒤쪽 묶음은 화면 읽기·탭 이동에서 뺀다).
  * - 마우스를 올리거나, 손가락으로 누르거나, 키보드로 카드에 오면 멈춘다. 휴대폰은 손으로 밀어 넘길 수도 있다.
  * - header 가 있으면 PC 에서 왼쪽에 제목·설명과 ‹ › 버튼, 오른쪽에 카드 줄 (휴대폰은 위에 제목, 아래에 카드 줄).
@@ -89,7 +89,8 @@ export default function AutoScrollRow({
       const paused = hovered || touching || focused || !visible || now < resumeAt;
       if (paused) {
         pos = list.scrollLeft; // 손으로 민 자리·버튼으로 넘긴 자리에서 다시 시작
-      } else if (width > 0 && width >= list.clientWidth) {
+      } else if (width > 0 && width * (COPIES - 1) >= list.clientWidth) {
+        // 묶음이 화면보다 좁아도(인기 키워드), 뒤에 붙인 묶음들이 화면을 채우면 끊김 없이 흐를 수 있다
         if (pos >= width) pos -= width; // 둘째 묶음 = 첫 묶음이라 티 없이 처음으로
         pos += (width / (LOOP_SECONDS * 1000)) * dt;
         if (pos >= width) pos -= width;
