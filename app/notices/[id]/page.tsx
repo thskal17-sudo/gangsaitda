@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { Fragment } from "react";
 import { formatKoreanDate } from "@/lib/date";
-import { getNotice } from "@/lib/notices";
+import { getNotice, noticeImageUrl } from "@/lib/notices";
 
 export async function generateMetadata({ params }: PageProps<"/notices/[id]">): Promise<Metadata> {
   const { id } = await params;
@@ -14,7 +14,7 @@ export async function generateMetadata({ params }: PageProps<"/notices/[id]">): 
     : { title: "공지를 찾을 수 없습니다", robots: { index: false } };
 }
 
-/** 공지사항 글 하나 (누구나). 운영자가 적은 그대로(줄바꿈 포함) 보여 주고, https:// 주소는 링크로 바꾼다. */
+/** 공지사항 글 하나 (누구나). 사진이 있으면 제목 아래에 보여 주고, 내용은 적은 그대로(줄바꿈 포함), https:// 주소는 링크로 바꾼다. */
 export default async function NoticePage({ params }: PageProps<"/notices/[id]">) {
   await connection();
   const { id } = await params;
@@ -22,6 +22,7 @@ export default async function NoticePage({ params }: PageProps<"/notices/[id]">)
   if (!notice) notFound();
 
   const edited = notice.updatedDate !== notice.createdDate;
+  const imageUrl = noticeImageUrl(notice.image);
 
   return (
     <article className="mx-auto w-full max-w-[760px]">
@@ -37,6 +38,12 @@ export default async function NoticePage({ params }: PageProps<"/notices/[id]">)
         {formatKoreanDate(notice.createdDate)}
         {edited && ` · ${formatKoreanDate(notice.updatedDate)} 수정`}
       </p>
+
+      {imageUrl && (
+        // 운영자가 올린 사진 (저장소 공개 주소). 크기가 제각각이라 가로에 맞추고 비율은 그대로 둔다.
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={imageUrl} alt={notice.title} className="mt-5 block h-auto w-full rounded-card border border-line bg-white" />
+      )}
 
       <div className="mt-5 rounded-card border border-line bg-white p-5 text-[15px] leading-relaxed whitespace-pre-line text-ink [overflow-wrap:anywhere] md:p-8 md:text-[16px]">
         <LinkedText text={notice.body} />

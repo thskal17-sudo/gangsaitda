@@ -6,7 +6,7 @@ import AdminShell, { NotAdminCard } from "@/components/admin-shell";
 import NotFoundCard from "@/components/not-found-card";
 import { checkAdmin } from "@/lib/admin";
 import { formatKoreanDate } from "@/lib/date";
-import { getNotice } from "@/lib/notices";
+import { getNotice, noticeImageUrl } from "@/lib/notices";
 
 export const metadata: Metadata = { title: "공지 고치기", robots: { index: false, follow: false } };
 
@@ -33,7 +33,9 @@ export default async function AdminEditNoticePage({ params }: PageProps<"/admin/
             </Link>
           </p>
           <div className="mt-5 max-w-[720px]">
-            <AdminNoticeForm notice={{ id: notice.id, values: { title: notice.title, body: notice.body } }} />
+            <AdminNoticeForm
+              notice={{ id: notice.id, values: { title: notice.title, body: notice.body }, imageUrl: noticeImageUrl(notice.image) }}
+            />
           </div>
         </>
       ) : (

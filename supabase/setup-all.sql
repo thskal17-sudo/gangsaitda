@@ -3,7 +3,7 @@
 -- 중간에 하나라도 오류가 나면 아무것도 만들어지지 않습니다 (전부 되돌림). 오류 문구를 그대로 알려 주세요.
 --
 -- 아래 파일들을 순서대로 이어 붙인 것입니다. 각 파일을 따로 실행할 필요는 없습니다.
---   members.sql, jobs.sql, find-email.sql, instructor-requests.sql, instructor-requests-change-1.sql, today-job-count.sql, today-job-titles.sql, admins.sql, admin-job-create.sql, admin-job-edit.sql, admin-requests.sql, admin-members.sql, delete-account.sql, today-deadline-count.sql, instructor-requests-change-2.sql, instructor-profiles.sql, job-import.sql, job-region-group.sql, kakao-notify.sql, request-matching.sql, request-portal.sql, admin-instructors.sql, member-type.sql, sms-consent.sql, request-postings.sql, job-apply.sql, request-feedback.sql, request-complete-hide.sql, page-views.sql, home-ads.sql, threads-post.sql, threads-drafts.sql, notices.sql, email-verify.sql, mail-settings.sql, direct-posting.sql, request-posting-draft.sql
+--   members.sql, jobs.sql, find-email.sql, instructor-requests.sql, instructor-requests-change-1.sql, today-job-count.sql, today-job-titles.sql, admins.sql, admin-job-create.sql, admin-job-edit.sql, admin-requests.sql, admin-members.sql, delete-account.sql, today-deadline-count.sql, instructor-requests-change-2.sql, instructor-profiles.sql, job-import.sql, job-region-group.sql, kakao-notify.sql, request-matching.sql, request-portal.sql, admin-instructors.sql, member-type.sql, sms-consent.sql, request-postings.sql, job-apply.sql, request-feedback.sql, request-complete-hide.sql, page-views.sql, home-ads.sql, threads-post.sql, threads-drafts.sql, notices.sql, email-verify.sql, mail-settings.sql, direct-posting.sql, request-posting-draft.sql, job-region-public.sql, notice-image.sql
 -- (jobs-change-1.sql, jobs-change-2.sql 은 jobs.sql 에 이미 반영되어 있어 뺐습니다.
 --  admin-add.sql, admin-reset-password.sql 은 운영자가 그때그때 쓰는 파일이라 뺐습니다.)
 
@@ -3247,6 +3247,45 @@ $$;
 
 revoke execute on function public.job_title(bigint) from public;
 grant execute on function public.job_title(bigint) to anon, authenticated;
+
+-- ============================================================
+-- notice-image.sql
+-- ============================================================
+
+-- 강사잇다 · 공지사항 사진 (공지 하나에 사진 1장, 운영자가 관리자 화면 '공지사항'에서 올림)
+-- notices.sql 을 먼저 실행한 뒤, Supabase SQL Editor 에 통째로 붙여넣고 Run 을 한 번 누릅니다.
+-- 여러 번 실행해도 괜찮습니다. 이미 쓴 공지와 올린 사진은 그대로 남습니다.
+
+-- 1) 공지 표에 사진 칸 더하기 --------------------------------------------------
+-- 사진은 아래 저장소(notice-images) 안의 파일 이름. 사진이 없으면 비어 있음.
+alter table public.notices add column if not exists image text;
+
+alter table public.notices drop constraint if exists notices_image_check;
+alter table public.notices add constraint notices_image_check
+  check (image is null or char_length(image) between 1 and 200);
+
+-- 2) 사진 저장소 (공개, 한 장 5MB 까지, jpg·png·webp 만) ----------------------
+-- 공지사항은 누구나 보므로 사진도 누구나 볼 수 있다. 올리기·지우기는 관리자만.
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('notice-images', 'notice-images', true, 5242880, array['image/jpeg', 'image/png', 'image/webp'])
+on conflict (id) do update
+  set public = true, file_size_limit = excluded.file_size_limit, allowed_mime_types = excluded.allowed_mime_types;
+
+drop policy if exists "관리자는 공지 사진을 올린다" on storage.objects;
+create policy "관리자는 공지 사진을 올린다" on storage.objects
+  for insert to authenticated
+  with check (bucket_id = 'notice-images' and (select public.is_admin()));
+
+-- 지울 때 저장소가 파일을 먼저 찾아보므로 관리자에게 목록 보기도 허락한다 (사진 자체는 공개 주소로 누구나 봄)
+drop policy if exists "관리자는 공지 사진 목록을 본다" on storage.objects;
+create policy "관리자는 공지 사진 목록을 본다" on storage.objects
+  for select to authenticated
+  using (bucket_id = 'notice-images' and (select public.is_admin()));
+
+drop policy if exists "관리자는 공지 사진을 지운다" on storage.objects;
+create policy "관리자는 공지 사진을 지운다" on storage.objects
+  for delete to authenticated
+  using (bucket_id = 'notice-images' and (select public.is_admin()));
 
 -- Supabase에게 바뀐 표·새 함수를 알리기
 notify pgrst, 'reload schema';

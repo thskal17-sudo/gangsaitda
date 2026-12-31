@@ -23,6 +23,27 @@ export const noticeSchema = z.object({
 
 export type NoticeInput = z.infer<typeof noticeSchema>;
 
+/*
+ * 공지 사진 (공지 하나에 1장). 저장소 규칙(supabase/notice-image.sql)과 같다.
+ */
+export const NOTICE_IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp"] as const;
+export const NOTICE_IMAGE_MAX_BYTES = 5 * 1024 * 1024;
+const NOTICE_IMAGE_EXTENSION: Record<(typeof NOTICE_IMAGE_TYPES)[number], string> = {
+  "image/jpeg": "jpg",
+  "image/png": "png",
+  "image/webp": "webp",
+};
+
+/** 올릴 수 있는 사진이면 확장자, 아니면 null */
+export function noticeImageExtension(type: string): string | null {
+  return NOTICE_IMAGE_EXTENSION[type as (typeof NOTICE_IMAGE_TYPES)[number]] ?? null;
+}
+
+/** 서버가 만들어 준 사진 자리 이름 모양인지 (예: 1767000000000-ab12cd.png) */
+export function isNoticeImagePath(path: unknown): path is string {
+  return typeof path === "string" && /^\d{13}-[a-z0-9]{6}\.(jpg|png|webp)$/.test(path);
+}
+
 /** 주소에 들어온 공지 번호가 숫자인지 (아니면 데이터베이스에 묻지 않는다) */
 export function isNoticeId(id: unknown): id is string {
   return typeof id === "string" && /^\d{1,15}$/.test(id);
