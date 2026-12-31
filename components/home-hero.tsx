@@ -24,11 +24,13 @@ export default function HomeHero({
 }) {
   return (
     <section className="isolate pt-1 md:pt-4">
-      {/* 옅은 남색 빛이 위 가운데에서 퍼져 흰 바탕으로 자연스럽게 사라진다 (화면 양 끝까지, 테두리 없음) */}
+      {/* 옅은 남색 빛이 맨 위(로고·메뉴 띠 뒤)부터 퍼져 흰 바탕으로 자연스럽게 사라진다 (화면 양 끝까지, 테두리 없음).
+          위쪽 띠는 맨 위에 있을 때 투명해져 그라데이션이 이어져 보인다 (app/globals.css 의 .site-header) */}
       <div className="relative px-1 pt-9 pb-8 text-center md:px-10 md:pt-14 md:pb-12">
         <span
           aria-hidden="true"
-          className="pointer-events-none absolute -top-6 bottom-0 left-1/2 -z-10 w-screen -translate-x-1/2 bg-[radial-gradient(110%_85%_at_50%_0%,#E4ECFA_0%,#F1F5FC_45%,#FFFFFF_100%)] md:-top-14 md:bg-[radial-gradient(60%_90%_at_50%_0%,#E4ECFA_0%,#F1F5FC_50%,#FFFFFF_100%)]"
+          data-hero-gradient
+          className="pointer-events-none absolute -top-20 bottom-0 left-1/2 -z-10 w-screen -translate-x-1/2 bg-[radial-gradient(110%_85%_at_50%_0%,#E4ECFA_0%,#F1F5FC_45%,#FFFFFF_100%)] md:-top-30 md:bg-[radial-gradient(60%_90%_at_50%_0%,#E4ECFA_0%,#F1F5FC_50%,#FFFFFF_100%)]"
         />
 
         <div>
