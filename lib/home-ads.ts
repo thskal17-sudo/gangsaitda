@@ -4,7 +4,7 @@ import { supabaseEnvOrNull } from "@/lib/supabase/env";
 import { createClient } from "@/lib/supabase/server";
 
 /*
- * 홈 화면 '강사 경력에 더하는 교육과정' 카드 3개. 운영자가 광고 관리(/admin/ads)에서 고친다.
+ * 홈 화면 '강사잇다 레터'(예전 이름 '강사 경력에 더하는 교육과정') 카드 3개. 운영자가 광고 관리(/admin/ads)에서 고친다.
  * 데이터는 Supabase home_ads 표, 사진은 home-ads 저장소 (supabase/home-ads.sql).
  * 아직 SQL 을 실행하지 않았으면 예전처럼 lib/courses.ts 의 COURSES 를 보여 준다.
  * (교육 소개 화면 /courses/… 의 긴 소개 글은 지금도 lib/courses.ts 에 있다.)

@@ -11,10 +11,8 @@ import { getCurrentMember, getMemberType } from "@/lib/member";
 import { type NoticeSummary, getRecentNotices } from "@/lib/notices";
 import { countByRegion, parseRegionParam, regionGroupOfJob } from "@/lib/regions";
 import { type SavedJob, getMySavedJobs } from "@/lib/saved-jobs";
-import { INSTRUCTOR_COUNT_LABEL, SOURCE_COUNT_LABEL } from "@/lib/site";
 import AutoScrollRow from "@/components/auto-scroll-row";
-import CountUp from "@/components/count-up";
-import JobSearch from "@/components/job-search";
+import HomeHero from "@/components/home-hero";
 import SaveJobButton from "@/components/save-job-button";
 import RegionTabs from "@/components/region-tabs";
 
@@ -63,41 +61,8 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
         </p>
       )}
 
-      {/* ① 첫인사: 제목 + 숫자 세 칸(지원가능한 공고 · D-day 공고 · 함께하는 강사님). 제목의 N 은 로고 "잇"의 빨강 */}
-      <section className="pt-2 md:pt-6">
-        <h1 className="text-[30px] leading-[1.3] font-black tracking-tight md:text-[52px] md:leading-[1.2]">
-          오늘 지원가능한
-          <br />
-          강사공고 <span className="nums text-logo-red">{openJobs.length}</span>건
-        </h1>
-        <p className="mt-3 text-[15px] leading-relaxed text-muted md:mt-5 md:text-[18px]">
-          부산·울산·경남·경북 교육청, 시·군·구청, 복지관, 대학 평생교육원 등
-          <br className="hidden md:block" />{" "}
-          <b className="nums font-bold text-brand">{SOURCE_COUNT_LABEL}곳 넘는 곳</b>의 공고를 매일 아침 확인해서 올려요.
-        </p>
-        <ul className="mt-5 grid grid-cols-3 gap-2 md:mt-8 md:gap-5">
-          {[
-            { label: "지원가능한 공고", value: openJobs.length, unit: "건", tone: "text-brand" },
-            { label: "D-day 공고", value: todayDeadlineCount, unit: "건", tone: "text-accent" },
-            // 함께하는 강사 수는 lib/site.ts 의 INSTRUCTOR_COUNT_LABEL
-            { label: "함께하는 강사님", value: INSTRUCTOR_COUNT_LABEL, unit: "", tone: "text-ink" },
-          ].map((t) => (
-            <li key={t.label} className="rounded-card border border-black/[0.06] bg-box px-3 py-4 md:px-7 md:py-7">
-              <p className="text-[11px] font-semibold text-muted md:text-[14px]">{t.label}</p>
-              <p className={`nums mt-1 text-[26px] leading-none font-black tracking-tight md:mt-2 md:text-[44px] ${t.tone}`}>
-                <CountValue value={t.value} />
-                {t.unit && <span className="ml-0.5 text-[13px] md:text-[18px]">{t.unit}</span>}
-              </p>
-            </li>
-          ))}
-        </ul>
-        <div className="mt-5 flex gap-3 md:mt-8">
-          <ButtonLink href="/jobs" primary>
-            전체 공고 보기
-          </ButtonLink>
-          {!member && <ButtonLink href="/signup">무료 회원가입</ButtonLink>}
-        </div>
-      </section>
+      {/* ① 첫인사: 질문 제목 · 검색칸 · 인기 키워드 · 숫자 세 칸 (components/home-hero.tsx) */}
+      <HomeHero openCount={openJobs.length} todayDeadlineCount={todayDeadlineCount} />
 
       {/* ①-0 최근 공지 3개 (공지가 있을 때만). 휴대폰에서 공지사항으로 들어가는 길 */}
       {recentNotices.length > 0 && <RecentNotices notices={recentNotices} today={today} />}
@@ -105,46 +70,10 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
       {/* ①-1 관심 공고 마감 임박 (강사 회원, 해당 공고가 있을 때만) */}
       {urgentSaved.length > 0 && <SavedDeadlineBox jobs={urgentSaved} today={today} />}
 
-      {/* ② 바로가기. PC 에서는 나란히
-          비회원: 강사 가입 + 강사섭외 / 강사 회원: 내 프로필 + 내 지원 현황 / 기관 회원: 강사섭외 의뢰 + 내 의뢰
-          (회원 종류를 모르면 예전처럼 내 프로필 + 강사섭외) */}
-      <div className="mt-5 grid grid-cols-1 gap-3 md:mt-12 md:grid-cols-2 md:gap-6">
-        {memberType === "기관" ? (
-          <>
-            <ShortcutBox href="/request" title="강사가 필요하신가요?" description="학교·기관 강사섭외 의뢰하기" highlight />
-            <ShortcutBox href="/account/requests" title="내 의뢰" description="보낸 의뢰와 추천 강사 보기" />
-          </>
-        ) : (
-          <>
-            {member ? (
-              <ShortcutBox
-                href="/account/profile"
-                title="섭외받을 프로필을 등록해보세요"
-                description="기관 의뢰가 오면 운영자가 골라 전달해 드려요"
-                highlight
-              />
-            ) : (
-              <ShortcutBox
-                href="/signup"
-                title="강사로 활동하고 계신가요?"
-                description="무료 가입하면 기관·마감일·지원 방법까지 볼 수 있어요"
-                highlight
-              />
-            )}
-            {memberType === "강사" && (
-              <ShortcutBox href="/account/applications" title="내 지원 현황" description="담아 둔 관심 공고와 지원·추천 진행 보기" />
-            )}
-            {memberType !== "강사" && (
-              <ShortcutBox href="/request" title="강사가 필요하신가요?" description="학교·기관 강사섭외 의뢰하기" />
-            )}
-          </>
-        )}
-      </div>
-
-      {/* ③ 교육과정 */}
+      {/* ② 강사잇다 레터 (교육과정·광고 카드): 제목 + 전체 보기, 아래에 저절로 천천히 옆으로 흐르는 한 줄 (마우스를 올리거나 누르면 멈춤, 휴대폰은 손으로 밀기도 됨).
+          PC 는 3장씩 보인다 */}
       <section aria-labelledby="courses-title" className="mt-8 md:mt-12">
-        <SectionHead id="courses-title" title="강사 경력에 더하는 교육과정" href="/certificates" />
-        {/* 저절로 천천히 옆으로 흐르는 한 줄 (마우스를 올리거나 누르면 멈춤, 휴대폰은 손으로 밀기도 됨). PC 는 3장씩 보인다 */}
+        <SectionHead id="courses-title" title="강사잇다 레터" href="/certificates" />
         <AutoScrollRow
           items={courses.map((course, i) => (
             <CourseCard key={i} course={course} />
@@ -154,14 +83,21 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
         />
       </section>
 
-      {/* ④ 공고 표 (마감 가까운 순) */}
-      <section aria-label="마감이 가까운 공고" className="mt-9 md:mt-16">
-        {/* 검색칸: 홈은 7건만 보여주므로, 검색하면 공고 화면(/jobs)으로 가서 결과를 모두 보여준다. 고른 지역은 같이 넘긴다. */}
-        <div className="mb-3 md:mb-4">
-          <JobSearch query="" basePath="/jobs" keepParams={region ? { region } : {}} surface="gray" />
-        </div>
-        <div className="mb-4 md:mb-6">
-          <RegionTabs active={region} counts={countByRegion(openJobs)} total={openJobs.length} basePath="/" />
+      {/* ③ 마감이 가까운 공고 (교육과정 바로 아래). 제목 + '지역' 칩 + 공고 표. 검색은 맨 위 검색칸에서 */}
+      <section id="home-jobs" aria-labelledby="home-jobs-title" className="mt-10 scroll-mt-20 md:mt-16">
+        <h2 id="home-jobs-title" className="text-[20px] leading-snug font-black tracking-tight md:text-[24px]">
+          마감이 가까운 공고를 지금 확인해 보세요.
+        </h2>
+        <div className="mt-3 mb-4 flex items-center gap-3 md:mt-4 md:mb-6">
+          <span className="shrink-0 text-[13px] font-bold text-ink">지역</span>
+          <RegionTabs
+            active={region}
+            counts={countByRegion(openJobs)}
+            total={openJobs.length}
+            basePath="/"
+            variant="small"
+            anchor="home-jobs"
+          />
         </div>
         <JobTableHead isMember={member !== null} withStar={showStar} />
         {homeJobs.length === 0 ? (
@@ -196,6 +132,42 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
           {!member && <ButtonLink href="/signup">무료 회원가입</ButtonLink>}
         </div>
       </section>
+
+      {/* ④ 바로가기 (맨 아래). PC 에서는 나란히
+          비회원: 강사 가입 + 강사섭외 / 강사 회원: 내 프로필 + 내 지원 현황 / 기관 회원: 강사섭외 의뢰 + 내 의뢰
+          (회원 종류를 모르면 예전처럼 내 프로필 + 강사섭외) */}
+      <div className="mt-10 grid grid-cols-1 gap-3 md:mt-16 md:grid-cols-2 md:gap-6">
+        {memberType === "기관" ? (
+          <>
+            <ShortcutBox href="/request" title="강사가 필요하신가요?" description="학교·기관 강사섭외 의뢰하기" highlight />
+            <ShortcutBox href="/account/requests" title="내 의뢰" description="보낸 의뢰와 추천 강사 보기" />
+          </>
+        ) : (
+          <>
+            {member ? (
+              <ShortcutBox
+                href="/account/profile"
+                title="섭외받을 프로필을 등록해보세요"
+                description="기관 의뢰가 오면 운영자가 골라 전달해 드려요"
+                highlight
+              />
+            ) : (
+              <ShortcutBox
+                href="/signup"
+                title="강사로 활동하고 계신가요?"
+                description="무료 가입하면 기관·마감일·지원 방법까지 볼 수 있어요"
+                highlight
+              />
+            )}
+            {memberType === "강사" && (
+              <ShortcutBox href="/account/applications" title="내 지원 현황" description="담아 둔 관심 공고와 지원·추천 진행 보기" />
+            )}
+            {memberType !== "강사" && (
+              <ShortcutBox href="/request" title="강사가 필요하신가요?" description="학교·기관 강사섭외 의뢰하기" />
+            )}
+          </>
+        )}
+      </div>
     </div>
   );
 }
@@ -523,14 +495,4 @@ function RecentNotices({ notices, today }: { notices: NoticeSummary[]; today: st
 function shortDate(date: string, today: string): string {
   const [y, m, d] = date.split("-");
   return y === today.slice(0, 4) ? `${m}.${d}` : `${y}.${m}.${d}`;
-}
-
-/**
- * 홈 첫 화면 숫자 칸의 숫자: 0 부터 올라간다 (components/count-up.tsx).
- * "700+" 처럼 글자가 섞인 값은 숫자 부분만 올라가고 뒤 글자는 그대로. 숫자로 시작하지 않으면 그대로 보여 준다.
- */
-function CountValue({ value }: { value: number | string }) {
-  if (typeof value === "number") return <CountUp value={value} />;
-  const m = value.match(/^([\d,]+)(.*)$/);
-  return m ? <CountUp value={Number(m[1].replace(/,/g, ""))} suffix={m[2]} /> : <>{value}</>;
 }
