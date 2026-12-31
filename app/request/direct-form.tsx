@@ -7,8 +7,8 @@ import { Field, FormError, SubmitButton, TextAreaField } from "@/components/auth
 import PrivacyConsent, { REQUEST_TERMS } from "@/components/privacy-consent";
 import { todayInSeoul } from "@/lib/date";
 import { createDirectPosting } from "@/lib/request-actions";
-import { type DirectPostingInput, ORG_TYPES, directPostingSchema } from "@/lib/request-schema";
-import { Section } from "./request-form";
+import { type DirectPostingInput, directPostingSchema } from "@/lib/request-schema";
+import { FormCard, OrgTypePicker, Pair, SubHead } from "./request-form";
 
 const EMPTY: Partial<DirectPostingInput> = {
   orgName: "",
@@ -53,7 +53,7 @@ export default function DirectPostingForm() {
 
   return (
     <form onSubmit={(e) => onSubmit(e).catch(() => {})} noValidate className="flex flex-col gap-4">
-      <Section title="모집 공고">
+      <FormCard title="모집 공고">
         <Field
           id="title"
           label="공고 제목"
@@ -81,10 +81,15 @@ export default function DirectPostingForm() {
           error={errors.qualifications?.message}
           {...register("qualifications")}
         />
-        <Field id="documents" label="제출 서류 (선택)" placeholder="예) 이력서, 자격증 사본" error={errors.documents?.message} {...register("documents")} />
-      </Section>
+        <Field
+          id="documents"
+          label="제출 서류 (선택)"
+          placeholder="예) 이력서, 자격증 사본"
+          error={errors.documents?.message}
+          {...register("documents")}
+        />
 
-      <Section title="수업">
+        <SubHead title="수업" />
         <Field id="subject" label="분야·과목" placeholder="예) 방과후 코딩" error={errors.subject?.message} {...register("subject")} />
         <TextAreaField
           id="schedule"
@@ -94,49 +99,38 @@ export default function DirectPostingForm() {
           error={errors.schedule?.message}
           {...register("schedule")}
         />
-        <Field id="target" label="수업 대상 (선택)" placeholder="예) 초등 3~4학년 20명" error={errors.target?.message} {...register("target")} />
-        <Field
-          id="headcount"
-          label="모집 인원 (선택)"
-          inputMode="numeric"
-          placeholder="예) 1"
-          error={errors.headcount?.message}
-          {...register("headcount")}
-        />
+        <Pair>
+          <Field id="target" label="수업 대상 (선택)" placeholder="예) 초등 3~4학년 20명" error={errors.target?.message} {...register("target")} />
+          <Field
+            id="headcount"
+            label="모집 인원 (선택)"
+            inputMode="numeric"
+            placeholder="예) 1"
+            error={errors.headcount?.message}
+            {...register("headcount")}
+          />
+        </Pair>
         <Field id="budget" label="강사료 (선택)" placeholder="예) 시간당 40,000원" error={errors.budget?.message} {...register("budget")} />
-      </Section>
 
-      <Section title="기관 정보">
+        <SubHead title="기관 정보" />
         <Field id="orgName" label="기관명" placeholder="예) 새솔초등학교" error={errors.orgName?.message} {...register("orgName")} />
-        <fieldset>
-          <legend className="text-sm font-semibold text-ink">기관 종류</legend>
-          <div className="mt-2 flex flex-wrap gap-2">
-            {ORG_TYPES.map((type) => (
-              <label key={type} className="cursor-pointer">
-                <input type="radio" value={type} className="peer sr-only" {...register("orgType")} />
-                <span className="flex h-11 items-center rounded-badge bg-bg px-4 text-[15px] font-medium text-ink transition-colors peer-checked:bg-brand peer-checked:font-semibold peer-checked:text-white peer-focus-visible:ring-2 peer-focus-visible:ring-brand/40">
-                  {type}
-                </span>
-              </label>
-            ))}
-          </div>
-          {errors.orgType && <p className="mt-1.5 text-sm text-warn">{errors.orgType.message}</p>}
-        </fieldset>
+        <OrgTypePicker error={errors.orgType?.message} {...register("orgType")} />
         <Field id="region" label="지역" placeholder="예) 부산 해운대구" error={errors.region?.message} {...register("region")} />
-      </Section>
 
-      <Section title="담당자 (공고에는 나오지 않아요)">
-        <Field id="contactName" label="담당자 이름" autoComplete="name" error={errors.contactName?.message} {...register("contactName")} />
-        <Field
-          id="contactPhone"
-          label="연락처"
-          type="tel"
-          inputMode="tel"
-          autoComplete="tel"
-          placeholder="010-1234-5678"
-          error={errors.contactPhone?.message}
-          {...register("contactPhone")}
-        />
+        <SubHead title="담당자" description="담당자 이름·연락처·이메일은 공고에 나오지 않아요." />
+        <Pair>
+          <Field id="contactName" label="담당자 이름" autoComplete="name" error={errors.contactName?.message} {...register("contactName")} />
+          <Field
+            id="contactPhone"
+            label="연락처"
+            type="tel"
+            inputMode="tel"
+            autoComplete="tel"
+            placeholder="010-1234-5678"
+            error={errors.contactPhone?.message}
+            {...register("contactPhone")}
+          />
+        </Pair>
         <Field
           id="contactEmail"
           label="이메일"
@@ -147,7 +141,7 @@ export default function DirectPostingForm() {
           error={errors.contactEmail?.message}
           {...register("contactEmail")}
         />
-      </Section>
+      </FormCard>
 
       {/* 사람에게는 안 보이는 칸 (자동 광고 글 막기) */}
       <div aria-hidden="true" className="hidden">
@@ -156,8 +150,8 @@ export default function DirectPostingForm() {
       </div>
 
       <div className="rounded-card bg-brand/8 px-5 py-4 text-[14px] leading-relaxed text-ink">
-        <b>올리면 운영자가 확인한 뒤 채용정보에 게시해요.</b> 강사님들은 강사잇다에서 바로 지원하고, 지원한 강사님의 프로필은
-        &lsquo;내 의뢰&rsquo;에서 보고 고를 수 있어요. 담당자 이름·연락처·이메일은 공고에 나오지 않아요.
+        <b>올리면 운영자가 확인한 뒤 채용정보에 게시해요.</b> 강사님들은 강사잇다에서 바로 지원하고, 지원한 강사님의 프로필은 &lsquo;내
+        의뢰&rsquo;에서 보고 고를 수 있어요. 담당자 이름·연락처·이메일은 공고에 나오지 않아요.
       </div>
 
       <PrivacyConsent terms={REQUEST_TERMS} error={errors.privacyAgreed?.message} {...register("privacyAgreed")} />

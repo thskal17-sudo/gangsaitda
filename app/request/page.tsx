@@ -24,58 +24,64 @@ export default async function RequestPage({ searchParams }: PageProps<"/request"
   const direct = (await searchParams).type === "direct";
 
   return (
-    <section className="mx-auto w-full max-w-[560px]">
+    <section className="mx-auto w-full max-w-[560px] lg:max-w-none">
       <h1 className="text-[26px] font-bold leading-snug tracking-tight md:text-[30px]">강사섭외</h1>
       <p className="mt-1.5 text-[15px] leading-relaxed text-muted">강사가 필요한 학교·기관은 두 가지 방법 중에 골라 주세요.</p>
 
-      {/* 강사를 구하는 길 두 가지 */}
-      <div className="mt-4 grid grid-cols-2 gap-2" role="tablist" aria-label="강사 구하는 방법">
-        <WayTab
-          href="/request"
-          active={!direct}
-          title="강사잇다에 맡기기"
-          description="의뢰서만 보내면 강사잇다가 공고를 올려 모집해 드려요"
-        />
-        <WayTab
-          href="/request?type=direct"
-          active={direct}
-          title="공고만 올리기"
-          description="공고를 쓰면 확인 뒤 채용정보에 올려요. 지원자는 내 의뢰에서 봐요"
-        />
-      </div>
-      {/* 활용설명서: 기관 담당자 회원만 본다 (/guide). 나머지에게는 가입하면 볼 수 있다는 안내 */}
-      <Link
-        href="/guide"
-        className="group mt-5 flex items-center gap-4 rounded-card bg-white p-5 transition-transform duration-150 active:scale-[0.98]"
-      >
-        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-control bg-brand/10 text-brand">
-          <BookIcon />
-        </span>
-        <span className="min-w-0 flex-1">
-          <span className="block text-[16px] font-bold tracking-tight text-ink">강사잇다 활용설명서</span>
-          <span className="mt-0.5 block text-[13px] text-muted">
-            {memberType === "기관" ? "의뢰부터 강사 고르기, 확정까지 순서대로" : "기관 담당자 회원만 볼 수 있어요"}
-          </span>
-        </span>
-        <span className="shrink-0 text-sm font-semibold text-brand group-hover:underline">보기</span>
-      </Link>
-      <div className="mt-5">
-        {member && memberType === "강사" ? (
-          <MemberTypeNotice need="기관" />
-        ) : member ? (
-          direct ? (
-            <DirectPostingForm />
-          ) : (
-            <RequestForm />
-          )
-        ) : (
-          <MembersOnlyNotice
-            next={direct ? "/request?type=direct" : "/request"}
-            title={direct ? "모집 공고는 회원만 올릴 수 있어요" : "의뢰서는 회원만 쓸 수 있어요"}
-            description={direct ? "가입하거나 로그인하면 모집 공고를 바로 쓸 수 있습니다." : "가입하거나 로그인하면 의뢰서를 바로 쓸 수 있습니다."}
-            cta={direct ? "기관 담당자로 가입하고 공고 올리기" : "기관 담당자로 가입하고 의뢰하기"}
-          />
-        )}
+      <div className="mt-6 grid gap-7 lg:mt-8 lg:grid-cols-[340px_minmax(0,1fr)] lg:gap-10">
+        {/* 왼쪽: 방법 고르기 · 활용설명서 (큰 화면에서는 따라 내려온다) */}
+        <div className="lg:sticky lg:top-24 lg:self-start">
+          {/* 강사를 구하는 길 두 가지 (PC 에서는 위아래로) */}
+          <div className="grid grid-cols-2 gap-2.5 lg:grid-cols-1" role="tablist" aria-label="강사 구하는 방법">
+            <WayTab href="/request" active={!direct} title="강사잇다에 맡기기" description="의뢰서만 보내면 강사잇다가 공고를 올려 모집해 드려요" />
+            <WayTab
+              href="/request?type=direct"
+              active={direct}
+              title="공고만 올리기"
+              description="공고를 쓰면 확인 뒤 채용정보에 올려요. 지원자는 내 의뢰에서 봐요"
+            />
+          </div>
+          {/* 활용설명서: 기관 담당자 회원만 본다 (/guide). 나머지에게는 가입하면 볼 수 있다는 안내 */}
+          <Link
+            href="/guide"
+            className="group mt-2.5 flex items-center gap-4 rounded-card bg-white p-5 transition-transform duration-150 active:scale-[0.98]"
+          >
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-control bg-brand/10 text-brand">
+              <BookIcon />
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="block text-[16px] font-bold tracking-tight text-ink">강사잇다 활용설명서</span>
+              <span className="mt-0.5 block text-[13px] text-muted">
+                {memberType === "기관" ? "의뢰부터 강사 고르기, 확정까지 순서대로" : "기관 담당자 회원만 볼 수 있어요"}
+              </span>
+            </span>
+            <span className="shrink-0 text-sm font-semibold text-brand group-hover:underline">보기</span>
+          </Link>
+        </div>
+
+        {/* 오른쪽: 의뢰서(또는 공고) */}
+        <div className="min-w-0">
+          <div>
+            {member && memberType === "강사" ? (
+              <MemberTypeNotice need="기관" />
+            ) : member ? (
+              direct ? (
+                <DirectPostingForm />
+              ) : (
+                <RequestForm />
+              )
+            ) : (
+              <MembersOnlyNotice
+                next={direct ? "/request?type=direct" : "/request"}
+                title={direct ? "모집 공고는 회원만 올릴 수 있어요" : "의뢰서는 회원만 쓸 수 있어요"}
+                description={
+                  direct ? "가입하거나 로그인하면 모집 공고를 바로 쓸 수 있습니다." : "가입하거나 로그인하면 의뢰서를 바로 쓸 수 있습니다."
+                }
+                cta={direct ? "기관 담당자로 가입하고 공고 올리기" : "기관 담당자로 가입하고 의뢰하기"}
+              />
+            )}
+          </div>
+        </div>
       </div>
     </section>
   );
@@ -89,8 +95,8 @@ function WayTab({ href, active, title, description }: { href: string; active: bo
       role="tab"
       aria-selected={active}
       scroll={false}
-      className={`flex flex-col rounded-control border-2 px-4 py-3.5 transition-colors ${
-        active ? "border-brand bg-brand/5" : "border-transparent bg-white hover:bg-white/70"
+      className={`flex flex-col rounded-card border-2 px-4 py-3.5 transition-colors md:px-5 md:py-4 ${
+        active ? "border-brand bg-[#F4F6FB]" : "border-transparent bg-white hover:border-line"
       }`}
     >
       <span className={`text-[16px] font-bold tracking-tight ${active ? "text-brand" : "text-ink"}`}>{title}</span>
