@@ -29,7 +29,7 @@ export default function PostingForm({ requestId, values, resubmit }: { requestId
 
   return (
     <form onSubmit={onSubmit} noValidate className="flex flex-col gap-4">
-      <section className="flex flex-col gap-4 rounded-card bg-white p-5 md:p-7">
+      <section className="flex flex-col gap-4 rounded-card border border-line bg-white p-5 md:p-7">
         <Field
           id="title"
           label="공고 제목"
@@ -49,7 +49,7 @@ export default function PostingForm({ requestId, values, resubmit }: { requestId
         />
       </section>
 
-      <section className="flex flex-col gap-4 rounded-card bg-white p-5 md:p-7">
+      <section className="flex flex-col gap-4 rounded-card border border-line bg-white p-5 md:p-7">
         <h2 className="text-[17px] font-bold tracking-tight text-ink">
           더 적을 것 <span className="text-[14px] font-medium text-muted">(선택)</span>
         </h2>

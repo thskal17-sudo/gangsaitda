@@ -22,7 +22,7 @@ export default function TermsPage() {
         회원가입을 하면 이 약관에 동의한 것으로 봅니다.
       </p>
 
-      <div className="mt-6 flex flex-col gap-3 rounded-card bg-white p-5 text-[15px] leading-relaxed text-ink md:p-8">
+      <div className="mt-6 flex flex-col gap-3 rounded-card border border-line bg-white p-5 text-[15px] leading-relaxed text-ink md:p-8">
         <Section n={1} prefix="조" title="목적">
           <p>
             이 약관은 회사가 제공하는 서비스의 이용 조건과 절차, 회사와 회원의 권리·의무·책임, 그 밖에 필요한 사항을 정하는 것을 목적으로 합니다.

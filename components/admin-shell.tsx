@@ -38,7 +38,7 @@ export default function AdminShell({ active, children }: { active: AdminMenuKey;
                 <Link
                   href={item.href}
                   aria-current={isActive ? "page" : undefined}
-                  className={`${base} ${isActive ? "bg-brand text-white" : "bg-white text-ink hover:bg-line md:bg-transparent"}`}
+                  className={`${base} ${isActive ? "bg-brand text-white" : "bg-bg text-ink hover:bg-line md:bg-transparent"}`}
                 >
                   {item.label}
                 </Link>

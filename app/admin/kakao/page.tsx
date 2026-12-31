@@ -75,7 +75,7 @@ export default async function AdminKakaoPage({ searchParams }: PageProps<"/admin
         </p>
       )}
 
-      <div className="mt-5 rounded-card bg-white p-5 md:p-6">
+      <div className="mt-5 rounded-card border border-line bg-white p-5 md:p-6">
         <h2 className="text-[17px] font-bold">연결 상태</h2>
         <dl className="mt-3 divide-y divide-line">
           {rows.map((r) => (
@@ -106,7 +106,7 @@ export default async function AdminKakaoPage({ searchParams }: PageProps<"/admin
         </div>
       </div>
 
-      <div className="mt-5 rounded-card bg-white p-5 text-[14px] leading-relaxed text-muted md:p-6">
+      <div className="mt-5 rounded-card border border-line bg-white p-5 text-[14px] leading-relaxed text-muted md:p-6">
         <h2 className="text-[15px] font-bold text-ink">처음 연결하는 순서</h2>
         <ol className="mt-2 list-decimal space-y-1 pl-5">
           <li>카카오 개발자 앱 &lsquo;강사잇다&rsquo;: 카카오 로그인 활성화, Redirect URI 에 이 사이트 주소 + /api/kakao/callback, 동의항목 &lsquo;카카오톡 메시지 전송&rsquo;.</li>

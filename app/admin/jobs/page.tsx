@@ -105,7 +105,7 @@ export default async function AdminJobsPage({ searchParams }: PageProps<"/admin/
 
       <dl className="mt-5 grid grid-cols-2 gap-3 md:grid-cols-4">
         {stats.map((s) => (
-          <div key={s.label} className="rounded-card bg-white p-4 md:p-5">
+          <div key={s.label} className="rounded-card border border-line bg-white p-4 md:p-5">
             <dt className="text-[13px] font-medium text-muted">{s.label}</dt>
             <dd className={`nums mt-1 text-[26px] font-bold tracking-tight ${s.accent && s.value > 0 ? "text-accent" : "text-ink"}`}>
               {s.value}
@@ -115,7 +115,7 @@ export default async function AdminJobsPage({ searchParams }: PageProps<"/admin/
         ))}
       </dl>
 
-      <div className="mt-6 rounded-card bg-white p-4 md:p-5">
+      <div className="mt-6 rounded-card border border-line bg-white p-4 md:p-5">
         {/* 검색: 제목·기관·지역에서 찾는다. 걸러 보기 상태는 유지한다. */}
         <form action="/admin/jobs" className="flex gap-2">
           {filter !== "all" && <input type="hidden" name="filter" value={filter} />}

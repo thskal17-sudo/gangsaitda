@@ -66,7 +66,7 @@ export default function ExcelUpload({ existingKeys }: { existingKeys: string[] }
 
     return (
       <div className="flex flex-col gap-4">
-        <section className="rounded-card bg-white p-5 md:p-6">
+        <section className="rounded-card border border-line bg-white p-5 md:p-6">
           <p className="text-[13px] font-medium text-muted">{stage.fileName}</p>
           <p className="mt-1 text-[18px] font-bold tracking-tight text-ink">
             <span className="nums text-brand">{ready.length}</span>건을 올릴 수 있어요
@@ -104,7 +104,7 @@ export default function ExcelUpload({ existingKeys }: { existingKeys: string[] }
           </div>
         </section>
 
-        <section className="rounded-card bg-white p-4 md:p-5">
+        <section className="rounded-card border border-line bg-white p-4 md:p-5">
           <h2 className="text-[17px] font-bold tracking-tight text-ink">미리보기</h2>
           <ul className="mt-2 divide-y divide-line">
             {stage.rows.map((r) => (
@@ -118,7 +118,7 @@ export default function ExcelUpload({ existingKeys }: { existingKeys: string[] }
 
   return (
     <div className="flex flex-col gap-4">
-      <section className="rounded-card bg-white p-5 md:p-6">
+      <section className="rounded-card border border-line bg-white p-5 md:p-6">
         <h2 className="text-[17px] font-bold tracking-tight text-ink">1. 양식 받기</h2>
         <p className="mt-1 text-sm leading-relaxed text-muted">
           첫 번째 시트(공고)의 칸 이름은 그대로 두고, 둘째 줄부터 공고를 한 줄에 하나씩 적어요. 적는 예는 &lsquo;예시&rsquo; 시트에 있어요.
@@ -133,7 +133,7 @@ export default function ExcelUpload({ existingKeys }: { existingKeys: string[] }
         </a>
       </section>
 
-      <section className="rounded-card bg-white p-5 md:p-6">
+      <section className="rounded-card border border-line bg-white p-5 md:p-6">
         <h2 className="text-[17px] font-bold tracking-tight text-ink">2. 파일 고르기</h2>
         <p className="mt-1 text-sm leading-relaxed text-muted">
           고르면 바로 올라가지 않고, 먼저 줄마다 확인한 결과를 보여줘요. 같은 공고가 이미 있으면(제목이 같거나, 기관명이 같고 기관 이름을 뺀 제목이 같으면) 건너뛰어요.
@@ -191,7 +191,7 @@ function Done({ rows, results, onAgain }: { rows: ExcelRow[]; results: BulkResul
   const failed = results.map((r, i) => ({ r, row: rows[i] })).filter(({ r }) => !r.ok);
 
   return (
-    <section role="status" className="rounded-card bg-white p-5 md:p-6">
+    <section role="status" className="rounded-card border border-line bg-white p-5 md:p-6">
       <p className="text-[20px] font-bold tracking-tight text-ink">
         <span className="nums text-ok">{okCount}</span>건을 올렸어요
       </p>

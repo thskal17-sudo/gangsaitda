@@ -15,7 +15,7 @@ export default function NotFoundCard({
   secondary?: Action;
 }) {
   return (
-    <section className="mx-auto w-full max-w-[560px] rounded-card bg-white px-6 py-10 text-center md:px-10 md:py-14">
+    <section className="mx-auto w-full max-w-[560px] rounded-card border border-line bg-white px-6 py-10 text-center md:px-10 md:py-14">
       <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-badge bg-bg text-muted">
         <svg
           viewBox="0 0 24 24"

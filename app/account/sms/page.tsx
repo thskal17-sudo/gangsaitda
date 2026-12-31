@@ -41,7 +41,7 @@ export default async function SmsSettingsPage({ searchParams }: PageProps<"/acco
         </p>
       )}
 
-      <div className="mt-5 rounded-card bg-white p-5 md:p-7">
+      <div className="mt-5 rounded-card border border-line bg-white p-5 md:p-7">
         {consent ? (
           <>
             <p className="text-[13px] font-semibold text-muted">지금 상태</p>

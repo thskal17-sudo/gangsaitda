@@ -53,7 +53,7 @@ export default async function GuidePage() {
       </p>
 
       {/* 차례 */}
-      <nav aria-label="차례" className="mt-5 rounded-card bg-white p-5 md:p-6">
+      <nav aria-label="차례" className="mt-5 rounded-card border border-line bg-white p-5 md:p-6">
         <p className="text-[13px] font-bold text-muted">차례</p>
         <ol className="nums mt-2 grid gap-1.5 text-[15px] font-semibold text-brand md:grid-cols-2">
           {SECTIONS.map((s, i) => (
@@ -274,7 +274,7 @@ function Heading() {
 
 function Section({ id, n, title, children }: { id: string; n: number; title: string; children: ReactNode }) {
   return (
-    <section id={id} aria-labelledby={`${id}-title`} className="mt-4 scroll-mt-20 rounded-card bg-white p-5 text-[15px] leading-relaxed text-ink md:p-6">
+    <section id={id} aria-labelledby={`${id}-title`} className="mt-4 scroll-mt-20 rounded-card border border-line bg-white p-5 text-[15px] leading-relaxed text-ink md:p-6">
       <h2 id={`${id}-title`} className="text-[19px] font-bold tracking-tight text-ink">
         <span className="nums mr-1.5 text-brand">{n}.</span>
         {title}

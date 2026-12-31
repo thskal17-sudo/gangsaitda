@@ -34,7 +34,7 @@ export default async function AdminAdsPage() {
       {ads ? (
         <div className="mt-5 flex flex-col gap-4">
           {ads.map((ad) => (
-            <section key={ad.slot} className="rounded-card bg-white p-5 md:p-6">
+            <section key={ad.slot} className="rounded-card border border-line bg-white p-5 md:p-6">
               <div className="mb-4 flex items-center justify-between gap-2">
                 <h2 className="text-[18px] font-bold tracking-tight">{ad.slot}번 칸</h2>
                 <SlotState ad={ad} today={today} />
@@ -44,7 +44,7 @@ export default async function AdminAdsPage() {
           ))}
         </div>
       ) : (
-        <div className="mt-5 rounded-card bg-white p-5 md:p-6">
+        <div className="mt-5 rounded-card border border-line bg-white p-5 md:p-6">
           <h2 className="text-[18px] font-bold tracking-tight">광고 칸을 아직 고칠 수 없어요</h2>
           <p className="mt-2 text-[15px] leading-relaxed text-muted">
             Supabase 관리 화면 → SQL Editor 에 <code className="rounded bg-bg px-1.5 py-0.5 text-ink">supabase/home-ads.sql</code> 내용을

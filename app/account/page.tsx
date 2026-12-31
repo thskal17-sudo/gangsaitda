@@ -76,7 +76,7 @@ export default async function MyPage() {
         )}
       </p>
 
-      <ul className="mt-5 overflow-hidden rounded-card bg-white">
+      <ul className="mt-5 overflow-hidden rounded-card border border-line bg-white">
         {items.map((item) => (
           <li key={item.href} className="border-b border-line last:border-b-0">
             <MenuLink item={item} />
@@ -84,7 +84,7 @@ export default async function MyPage() {
         ))}
       </ul>
 
-      <div className="mt-3 overflow-hidden rounded-card bg-white">
+      <div className="mt-3 overflow-hidden rounded-card border border-line bg-white">
         <LogoutRow />
       </div>
     </section>

@@ -44,7 +44,7 @@ export default async function RequestPage({ searchParams }: PageProps<"/request"
           {/* 활용설명서: 기관 담당자 회원만 본다 (/guide). 나머지에게는 가입하면 볼 수 있다는 안내 */}
           <Link
             href="/guide"
-            className="group mt-2.5 flex items-center gap-4 rounded-card bg-white p-5 transition-transform duration-150 active:scale-[0.98]"
+            className="group mt-2.5 flex items-center gap-4 rounded-card border border-line bg-white p-5 transition-transform duration-150 active:scale-[0.98]"
           >
             <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-control bg-brand/10 text-brand">
               <BookIcon />
@@ -96,7 +96,7 @@ function WayTab({ href, active, title, description }: { href: string; active: bo
       aria-selected={active}
       scroll={false}
       className={`flex flex-col rounded-card border-2 px-4 py-3.5 transition-colors md:px-5 md:py-4 ${
-        active ? "border-brand bg-[#F4F6FB]" : "border-transparent bg-white hover:border-line"
+        active ? "border-brand bg-[#F4F6FB]" : "border-line bg-white hover:border-brand/30"
       }`}
     >
       <span className={`text-[16px] font-bold tracking-tight ${active ? "text-brand" : "text-ink"}`}>{title}</span>

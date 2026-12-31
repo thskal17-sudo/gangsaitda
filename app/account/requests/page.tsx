@@ -37,7 +37,7 @@ export default async function MyRequestsPage() {
       </p>
 
       {requests.length === 0 ? (
-        <div className="mt-5 rounded-card bg-white p-6 text-center">
+        <div className="mt-5 rounded-card border border-line bg-white p-6 text-center">
           <p className="text-[15px] text-muted">아직 보낸 의뢰가 없어요.</p>
           <Link
             href="/request"
@@ -78,7 +78,7 @@ function RequestLink({ request: r }: { request: MyRequest }) {
           : { text: "강사님을 찾고 있어요", className: "bg-brand/10 text-brand" };
 
   return (
-    <Link href={`/account/requests/${r.id}`} className="group block rounded-card bg-white p-5 transition-transform active:scale-[0.99] md:p-6">
+    <Link href={`/account/requests/${r.id}`} className="group block rounded-card border border-line bg-white p-5 transition-transform active:scale-[0.99] md:p-6">
       <div className="flex items-center gap-2">
         <span className={`rounded-badge px-2.5 py-0.5 text-[12px] font-semibold ${progress.className}`}>{progress.text}</span>
         <KindBadge kind={r.kind} />

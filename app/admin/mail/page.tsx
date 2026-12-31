@@ -60,7 +60,7 @@ export default async function AdminMailPage({ searchParams }: PageProps<"/admin/
       )}
 
       {/* 지금 상태 */}
-      <section className="mt-5 rounded-card bg-white p-5 md:p-6">
+      <section className="mt-5 rounded-card border border-line bg-white p-5 md:p-6">
         <div className="flex items-center justify-between gap-3">
           <h2 className="text-[18px] font-bold tracking-tight">지금 상태</h2>
           <span
@@ -86,7 +86,7 @@ export default async function AdminMailPage({ searchParams }: PageProps<"/admin/
 
       {/* 열쇠 넣기 */}
       {status.source !== "env" && (
-        <section className="mt-4 rounded-card bg-white p-5 md:p-6">
+        <section className="mt-4 rounded-card border border-line bg-white p-5 md:p-6">
           <h2 className="text-[18px] font-bold tracking-tight">{status.source === "admin" ? "열쇠 바꾸기" : "열쇠 넣기"}</h2>
           {!status.canSave ? (
             <p className="mt-2 text-[15px] leading-relaxed text-warn">

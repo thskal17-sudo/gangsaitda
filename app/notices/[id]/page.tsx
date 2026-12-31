@@ -38,7 +38,7 @@ export default async function NoticePage({ params }: PageProps<"/notices/[id]">)
         {edited && ` · ${formatKoreanDate(notice.updatedDate)} 수정`}
       </p>
 
-      <div className="mt-5 rounded-card bg-white p-5 text-[15px] leading-relaxed whitespace-pre-line text-ink [overflow-wrap:anywhere] md:p-8 md:text-[16px]">
+      <div className="mt-5 rounded-card border border-line bg-white p-5 text-[15px] leading-relaxed whitespace-pre-line text-ink [overflow-wrap:anywhere] md:p-8 md:text-[16px]">
         <LinkedText text={notice.body} />
       </div>
     </article>
