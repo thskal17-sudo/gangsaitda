@@ -11,6 +11,7 @@ export default function JobSearch({
   basePath,
   keepParams = {},
   surface = "white",
+  placeholder = "공고 제목, 기관, 지역으로 찾기",
 }: {
   /** 지금 검색어. 없으면 "" */
   query: string;
@@ -20,6 +21,8 @@ export default function JobSearch({
   keepParams?: Record<string, string>;
   /** 바탕이 흰 화면(홈)에서는 "gray" 로 두어 칸이 보이게 한다 */
   surface?: "white" | "gray";
+  /** 검색칸 안내 글 */
+  placeholder?: string;
 }) {
   const keep = Object.entries(keepParams).filter(([, v]) => v);
   const clearQuery = new URLSearchParams(Object.fromEntries(keep)).toString();
@@ -46,7 +49,7 @@ export default function JobSearch({
         type="search"
         name="q"
         defaultValue={query}
-        placeholder="공고 제목, 기관, 지역으로 찾기"
+        placeholder={placeholder}
         aria-label="공고 검색"
         enterKeyHint="search"
         autoComplete="off"

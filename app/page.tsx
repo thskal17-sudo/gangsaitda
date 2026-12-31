@@ -11,9 +11,8 @@ import { getCurrentMember, getMemberType } from "@/lib/member";
 import { type NoticeSummary, getRecentNotices } from "@/lib/notices";
 import { countByRegion, parseRegionParam, regionGroupOfJob } from "@/lib/regions";
 import { type SavedJob, getMySavedJobs } from "@/lib/saved-jobs";
-import { INSTRUCTOR_COUNT_LABEL, SOURCE_COUNT_LABEL } from "@/lib/site";
 import AutoScrollRow from "@/components/auto-scroll-row";
-import CountUp from "@/components/count-up";
+import HomeHero from "@/components/home-hero";
 import JobSearch from "@/components/job-search";
 import SaveJobButton from "@/components/save-job-button";
 import RegionTabs from "@/components/region-tabs";
@@ -63,41 +62,8 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
         </p>
       )}
 
-      {/* ① 첫인사: 제목 + 숫자 세 칸(지원가능한 공고 · D-day 공고 · 함께하는 강사님). 제목의 N 은 로고 "잇"의 빨강 */}
-      <section className="pt-2 md:pt-6">
-        <h1 className="text-[30px] leading-[1.3] font-black tracking-tight md:text-[52px] md:leading-[1.2]">
-          오늘 지원가능한
-          <br />
-          강사공고 <span className="nums text-logo-red">{openJobs.length}</span>건
-        </h1>
-        <p className="mt-3 text-[15px] leading-relaxed text-muted md:mt-5 md:text-[18px]">
-          부산·울산·경남·경북 교육청, 시·군·구청, 복지관, 대학 평생교육원 등
-          <br className="hidden md:block" />{" "}
-          <b className="nums font-bold text-brand">{SOURCE_COUNT_LABEL}곳 넘는 곳</b>의 공고를 매일 아침 확인해서 올려요.
-        </p>
-        <ul className="mt-5 grid grid-cols-3 gap-2 md:mt-8 md:gap-5">
-          {[
-            { label: "지원가능한 공고", value: openJobs.length, unit: "건", tone: "text-brand" },
-            { label: "D-day 공고", value: todayDeadlineCount, unit: "건", tone: "text-accent" },
-            // 함께하는 강사 수는 lib/site.ts 의 INSTRUCTOR_COUNT_LABEL
-            { label: "함께하는 강사님", value: INSTRUCTOR_COUNT_LABEL, unit: "", tone: "text-ink" },
-          ].map((t) => (
-            <li key={t.label} className="rounded-card border border-black/[0.06] bg-box px-3 py-4 md:px-7 md:py-7">
-              <p className="text-[11px] font-semibold text-muted md:text-[14px]">{t.label}</p>
-              <p className={`nums mt-1 text-[26px] leading-none font-black tracking-tight md:mt-2 md:text-[44px] ${t.tone}`}>
-                <CountValue value={t.value} />
-                {t.unit && <span className="ml-0.5 text-[13px] md:text-[18px]">{t.unit}</span>}
-              </p>
-            </li>
-          ))}
-        </ul>
-        <div className="mt-5 flex gap-3 md:mt-8">
-          <ButtonLink href="/jobs" primary>
-            전체 공고 보기
-          </ButtonLink>
-          {!member && <ButtonLink href="/signup">무료 회원가입</ButtonLink>}
-        </div>
-      </section>
+      {/* ① 첫인사: 질문 제목 · 검색칸 · 인기 키워드 · 남색 숫자 판 (components/home-hero.tsx) */}
+      <HomeHero openCount={openJobs.length} todayDeadlineCount={todayDeadlineCount} isMember={member !== null} />
 
       {/* ①-0 최근 공지 3개 (공지가 있을 때만). 휴대폰에서 공지사항으로 들어가는 길 */}
       {recentNotices.length > 0 && <RecentNotices notices={recentNotices} today={today} />}
@@ -523,14 +489,4 @@ function RecentNotices({ notices, today }: { notices: NoticeSummary[]; today: st
 function shortDate(date: string, today: string): string {
   const [y, m, d] = date.split("-");
   return y === today.slice(0, 4) ? `${m}.${d}` : `${y}.${m}.${d}`;
-}
-
-/**
- * 홈 첫 화면 숫자 칸의 숫자: 0 부터 올라간다 (components/count-up.tsx).
- * "700+" 처럼 글자가 섞인 값은 숫자 부분만 올라가고 뒤 글자는 그대로. 숫자로 시작하지 않으면 그대로 보여 준다.
- */
-function CountValue({ value }: { value: number | string }) {
-  if (typeof value === "number") return <CountUp value={value} />;
-  const m = value.match(/^([\d,]+)(.*)$/);
-  return m ? <CountUp value={Number(m[1].replace(/,/g, ""))} suffix={m[2]} /> : <>{value}</>;
 }
