@@ -70,28 +70,16 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
       {/* ①-1 관심 공고 마감 임박 (강사 회원, 해당 공고가 있을 때만) */}
       {urgentSaved.length > 0 && <SavedDeadlineBox jobs={urgentSaved} today={today} />}
 
-      {/* ② 교육과정: PC 는 왼쪽에 제목·설명·‹ ›, 오른쪽에 저절로 천천히 흐르는 카드 줄 (마우스를 올리거나 누르면 멈춤).
-          휴대폰은 위에 제목, 아래에 카드 줄 (손으로 밀기도 됨) */}
-      <section aria-labelledby="courses-title" className="mt-8 md:mt-14">
+      {/* ② 교육과정: 제목 + 전체 보기, 아래에 저절로 천천히 옆으로 흐르는 한 줄 (마우스를 올리거나 누르면 멈춤, 휴대폰은 손으로 밀기도 됨).
+          PC 는 3장씩 보인다 */}
+      <section aria-labelledby="courses-title" className="mt-8 md:mt-12">
+        <SectionHead id="courses-title" title="강사 경력에 더하는 교육과정" href="/certificates" />
         <AutoScrollRow
-          header={
-            <div>
-              <h2 id="courses-title" className="text-[20px] leading-snug font-black tracking-tight text-balance md:text-[24px]">
-                강사 경력에 더하는 교육과정
-              </h2>
-              <p className="mt-1.5 text-[13px] leading-relaxed text-muted md:mt-2 md:text-[14px]">
-                강사 경력과 프로필에 도움이 되는 교육을 소개합니다.{" "}
-                <Link href="/certificates" className="font-bold whitespace-nowrap text-ink/70 hover:text-ink">
-                  전체 보기 →
-                </Link>
-              </p>
-            </div>
-          }
           items={courses.map((course, i) => (
             <CourseCard key={i} course={course} />
           ))}
-          listClassName="-mr-4 mt-3.5 flex gap-3 overflow-x-auto pr-4 pb-1 md:mr-0 md:mt-0 md:gap-4 md:pr-0 md:pb-0 md:[mask-image:linear-gradient(to_right,transparent,#000_20px,#000_calc(100%-20px),transparent)]"
-          itemClassName="w-60 shrink-0 snap-start md:w-[calc((100%-2rem)/3)]"
+          listClassName="-mr-4 mt-3.5 flex gap-3 overflow-x-auto pr-4 pb-1 md:mr-0 md:mt-5 md:gap-8 md:pr-0 md:pb-0"
+          itemClassName="w-60 shrink-0 snap-start md:w-[calc((100%-4rem)/3)]"
         />
       </section>
 
@@ -242,6 +230,19 @@ function ShortcutBox({
       </div>
       <Arrow />
     </Link>
+  );
+}
+
+function SectionHead({ id, title, href }: { id: string; title: string; href: string }) {
+  return (
+    <div className="flex items-end justify-between">
+      <h2 id={id} className="text-[20px] font-black tracking-tight md:text-[26px]">
+        {title}
+      </h2>
+      <Link href={href} className="text-[13px] font-bold text-muted transition-colors hover:text-ink md:text-[15px]">
+        전체 보기 →
+      </Link>
+    </div>
   );
 }
 
