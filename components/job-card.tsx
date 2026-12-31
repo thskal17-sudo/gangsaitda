@@ -84,7 +84,10 @@ export default function JobCard({
             </div>
           )}
 
-          <h2 className={`line-clamp-2 text-[17px] leading-snug font-bold tracking-tight text-ink ${summary ? "" : "mb-3"} ${!summary && save ? "pr-9" : ""}`}>
+          {/* text-balance: 두 줄 길이를 고르게 나눠 한 단어만 아래로 떨어지지 않게 ('… 아카데미 / 전문 강사' → '해운대청소년문화의집 / 방과후 아카데미 전문 강사') */}
+          <h2
+            className={`line-clamp-2 text-[17px] leading-snug font-bold tracking-tight text-balance text-ink ${summary ? "" : "mb-3"} ${!summary && save ? "pr-9" : ""}`}
+          >
             {job.title}
           </h2>
 
