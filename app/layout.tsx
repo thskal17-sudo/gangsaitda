@@ -63,17 +63,21 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
       <body className="flex min-h-dvh flex-col bg-white font-sans text-ink">
         <header className="sticky top-0 z-10 mx-auto w-full max-w-[430px] shrink-0 bg-white/90 backdrop-blur md:max-w-none">
           <div className="mx-auto flex h-14 items-center justify-between px-4 md:h-16 md:max-w-[1080px] md:px-8">
-            {/* 로고 그림 (public/logo.png, 배경 투명). 글자 대신 그림이라 로고 모양이 그대로 나온다. */}
+            {/* 로고 그림 (public/logo.png, 배경 투명). 글자 대신 그림이라 로고 모양이 그대로 나온다.
+                처음 열 때 한 번 '강 → 사 → 잇 → 다' 순서로 타자 치듯 나타나고 커서가 깜빡인 뒤 사라진다 (app/globals.css 의 .logo-type) */}
             <Link href="/" aria-label="강사잇다 홈" className="flex items-center">
-              <Image
-                src="/logo.png"
-                alt="강사잇다"
-                width={1600}
-                height={472}
-                loading="eager"
-                fetchPriority="high"
-                className="h-[28px] w-auto md:h-[34px]"
-              />
+              <span className="logo-type relative inline-flex">
+                <Image
+                  src="/logo.png"
+                  alt="강사잇다"
+                  width={1600}
+                  height={472}
+                  loading="eager"
+                  fetchPriority="high"
+                  className="h-[28px] w-auto md:h-[34px]"
+                />
+                <span aria-hidden="true" className="logo-cursor" />
+              </span>
             </Link>
             <div className="flex items-center gap-2 md:gap-4">
               <TopNav />
