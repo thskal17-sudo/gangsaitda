@@ -54,7 +54,7 @@ export default async function RequestPage({ searchParams }: PageProps<"/request"
         <span className="min-w-0 flex-1">
           <span className="block text-[16px] font-bold tracking-tight text-ink">강사잇다 활용설명서</span>
           <span className="mt-0.5 block text-[13px] text-muted">
-            {memberType === "기관" ? "의뢰부터 강사 고르기, 확정까지 순서대로" : "기관 담당자 회원만 볼 수 있어요"}
+            {memberType === "기관" ? "두 가지 방법부터 강사 고르기, 확정까지 순서대로" : "기관 담당자 회원만 볼 수 있어요"}
           </span>
         </span>
         <span className="shrink-0 text-sm font-semibold text-brand group-hover:underline">보기</span>
