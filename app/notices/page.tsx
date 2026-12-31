@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { connection } from "next/server";
-import { daysBetween, formatKoreanDate, todayInSeoul } from "@/lib/date";
 import { getNotices } from "@/lib/notices";
 
 export const metadata: Metadata = {
@@ -17,32 +16,33 @@ export default async function NoticesPage() {
   await connection();
   const notices = (await getNotices()) ?? [];
 
-  const today = todayInSeoul();
-
   return (
-    <div className="mx-auto w-full max-w-[880px]">
+    <div className="mx-auto w-full max-w-[1030px]">
       <h1 className="text-[26px] font-bold leading-snug tracking-tight md:text-[30px]">공지사항</h1>
       <p className="mt-1 text-sm text-muted">강사잇다 운영 소식과 안내를 알려 드려요.</p>
 
-      {/* 목록: 위에 남색 굵은 선, 줄마다 제목 · 본문 첫 줄 요약 · 날짜(PC 는 오른쪽, 휴대폰은 요약 아래) */}
-      <div className="mt-6 border-t-2 border-brand md:mt-8">
+      <p className="mt-6 text-[14px] text-muted md:mt-8 md:text-[15px]">
+        총 <b className="nums font-bold text-ink">{notices.length}</b> 건
+      </p>
+
+      {/* 게시판 표: 위에 진한 선, 머리줄(제목 · 작성일), 줄마다 제목 · 작성일. 휴대폰은 머리줄 없이 제목 아래 작성일 */}
+      <div className="mt-3 border-t border-ink">
+        <div className="hidden border-b border-line text-[15px] font-semibold text-ink md:grid md:grid-cols-[minmax(0,1fr)_160px]">
+          <span className="py-4 text-center">제목</span>
+          <span className="py-4 text-center">작성일</span>
+        </div>
         {notices.length === 0 ? (
-          <p className="border-b border-line px-1 py-12 text-center text-[15px] text-muted">아직 공지사항이 없어요.</p>
+          <p className="border-b border-line py-12 text-center text-[15px] text-muted">아직 공지사항이 없어요.</p>
         ) : (
           <ul>
             {notices.map((n) => (
               <li key={n.id} className="border-b border-line">
                 <Link
                   href={`/notices/${n.id}`}
-                  className="group flex flex-col gap-1 px-1 py-4 transition-colors hover:bg-bg/60 md:flex-row md:items-center md:gap-6 md:px-3 md:py-5"
+                  className="group flex flex-col gap-1 px-1 py-4 transition-colors hover:bg-bg/60 md:grid md:grid-cols-[minmax(0,1fr)_160px] md:items-center md:gap-0 md:px-0 md:py-[18px]"
                 >
-                  <span className="min-w-0 flex-1">
-                    <span className="line-clamp-2 text-[16px] font-bold leading-snug tracking-tight text-ink group-hover:text-brand md:text-[17px]">
-                      {n.title}
-                    </span>
-                    {n.summary && <span className="mt-1 block truncate text-[14px] text-muted">{n.summary}</span>}
-                  </span>
-                  <span className="nums shrink-0 text-[13px] text-muted md:text-[14px]">{listDate(today, n.createdDate)}</span>
+                  <span className="line-clamp-2 text-[16px] font-medium leading-snug text-ink group-hover:text-brand md:px-6">{n.title}</span>
+                  <span className="nums text-[13px] text-muted md:text-center md:text-[14px]">{n.createdDate}</span>
                 </Link>
               </li>
             ))}
@@ -51,10 +51,4 @@ export default async function NoticesPage() {
       </div>
     </div>
   );
-}
-
-/** "12월 28일". 반년보다 오래된 공지는 연도까지 ("2026년 3월 2일") */
-function listDate(today: string, date: string): string {
-  const label = formatKoreanDate(date).replace(/\(.\)$/, "");
-  return daysBetween(date, today) <= 183 ? label.replace(/^\d{4}년 /, "") : label;
 }
