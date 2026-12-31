@@ -6,7 +6,7 @@ export const metadata: Metadata = { title: "자기개발" };
 
 /**
  * 자기개발 (준비 중). 한국엑스퍼트교육원 자격증 과정 안내·신청이 열리기 전까지 보여 주는 안내 화면.
- *   큰 남색 판 — 왼쪽: [곧 열려요] / 강사 경력을 키울 때, / 흰 글씨 로고(public/logo-white.png) / 설명 / [공지사항 보기] [홈으로]
+ *   큰 남색 판 — 왼쪽: [곧 열려요] / 강사 경력을 키울 때, / 흰 글씨 로고(public/logo-white.png) / 설명 / [홈으로]
  *               오른쪽: 로고의 주황 "잇"을 크게 키운 그림 (판 밖으로 살짝 잘림. 휴대폰은 오른쪽 위 모서리에 작게)
  */
 export default function CertificatesPage() {
@@ -36,20 +36,12 @@ export default function CertificatesPage() {
             <br />
             <b className="font-bold text-white">곧 이곳에서 할 수 있어요.</b> 열리면 공지사항으로 먼저 알려 드릴게요.
           </p>
-          <div className="mt-6 flex gap-2.5 md:mt-8 md:gap-3">
-            <Link
-              href="/notices"
-              className="flex h-12 items-center rounded-control bg-accent px-5 text-[15px] font-bold text-white transition-colors hover:bg-accent/90 md:h-14 md:px-7 md:text-[16px]"
-            >
-              공지사항 보기
-            </Link>
-            <Link
-              href="/"
-              className="flex h-12 items-center rounded-control bg-white/12 px-5 text-[15px] font-bold text-white transition-colors hover:bg-white/20 md:h-14 md:px-7 md:text-[16px]"
-            >
-              홈으로
-            </Link>
-          </div>
+          <Link
+            href="/"
+            className="mt-6 inline-flex h-12 items-center rounded-control bg-accent px-6 text-[15px] font-bold text-white transition-colors hover:bg-accent/90 md:mt-8 md:h-14 md:px-8 md:text-[16px]"
+          >
+            홈으로
+          </Link>
         </div>
       </div>
     </section>
