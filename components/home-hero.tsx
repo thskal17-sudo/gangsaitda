@@ -7,7 +7,7 @@ import { INSTRUCTOR_COUNT_LABEL, POPULAR_KEYWORDS, SOURCE_COUNT_LABEL } from "@/
 /**
  * 홈 첫 화면 윗부분 (2027-01 새 디자인):
  *   다음 달 강의 일정, 아직 비어 있나요?       ← '비어 있나요?'만 주황
- *   부산·울산·경남·경북 700곳 넘는 곳의 강사공고를 매일 아침 모아요
+ *   교육청부터 작은 복지관까지 700곳 넘는 곳을 매일 아침 확인해요.
  *   [ 강의 분야, 기관, 지역으로 찾기        🔍 검색 ]
  *   인기 키워드  #늘봄학교 #코딩 #노인복지관 …   ← 누르면 그 말로 공고 검색 (lib/site.ts 의 POPULAR_KEYWORDS)
  *   [지원가능한 공고 448건] [D-day 공고 90건] [함께하는 강사님 780+]   ← 옅은 베이지 칸, 숫자는 0 부터 올라간다 (components/count-up.tsx)
@@ -33,7 +33,7 @@ export default function HomeHero({
             다음 달 강의 일정, 아직 <span className="text-accent">비어 있나요?</span>
           </h1>
           <p className="mt-3 text-[14px] leading-relaxed text-muted text-balance md:mt-4 md:text-[17px]">
-            부산·울산·경남·경북 <b className="nums font-bold whitespace-nowrap text-brand">{SOURCE_COUNT_LABEL}곳 넘는 곳</b>의 강사공고를 매일 아침 모아요
+            교육청부터 작은 복지관까지 <b className="nums font-bold whitespace-nowrap text-brand">{SOURCE_COUNT_LABEL}곳 넘는 곳</b>을 매일 아침 확인해요.
           </p>
 
           <div className="mx-auto mt-6 max-w-[640px] text-left shadow-[0_8px_24px_rgba(23,48,114,0.08)] md:mt-8 rounded-control">
