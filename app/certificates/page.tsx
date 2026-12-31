@@ -2,17 +2,17 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 
-export const metadata: Metadata = { title: "자기개발" };
+export const metadata: Metadata = { title: "자기계발" };
 
 /**
- * 자기개발 (준비 중). 한국엑스퍼트교육원 자격증 과정 안내·신청이 열리기 전까지 보여 주는 안내 화면.
+ * 자기계발 (준비 중). 한국엑스퍼트교육원 자격증 과정 안내·신청이 열리기 전까지 보여 주는 안내 화면.
  *   큰 남색 판 — 왼쪽: [곧 열려요] / 강사 경력을 키울 때, / 흰 글씨 로고(public/logo-white.png) / 설명 / [홈으로]
  *               오른쪽: 로고의 주황 "잇"을 크게 키운 그림 (판 밖으로 살짝 잘림. 휴대폰은 오른쪽 위 모서리에 작게)
  */
 export default function CertificatesPage() {
   return (
     <section>
-      <h1 className="text-[26px] font-bold leading-snug tracking-tight md:text-[30px]">자기개발</h1>
+      <h1 className="text-[26px] font-bold leading-snug tracking-tight md:text-[30px]">자기계발</h1>
       <p className="mt-1.5 text-[15px] leading-relaxed text-muted">강사 경력에 더할 자격증과 교육과정</p>
 
       <div className="relative mt-6 overflow-hidden rounded-[24px] bg-brand px-6 pt-10 pb-9 md:mt-8 md:rounded-[32px] md:px-14 md:py-20">
