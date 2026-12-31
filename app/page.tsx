@@ -62,8 +62,8 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
         </p>
       )}
 
-      {/* ① 첫인사: 질문 제목 · 검색칸 · 인기 키워드 · 남색 숫자 판 (components/home-hero.tsx) */}
-      <HomeHero openCount={openJobs.length} todayDeadlineCount={todayDeadlineCount} isMember={member !== null} />
+      {/* ① 첫인사: 질문 제목 · 검색칸 · 인기 키워드 · 숫자 세 칸 (components/home-hero.tsx) */}
+      <HomeHero openCount={openJobs.length} todayDeadlineCount={todayDeadlineCount} />
 
       {/* ①-0 최근 공지 3개 (공지가 있을 때만). 휴대폰에서 공지사항으로 들어가는 길 */}
       {recentNotices.length > 0 && <RecentNotices notices={recentNotices} today={today} />}

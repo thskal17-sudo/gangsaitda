@@ -10,27 +10,21 @@ import { INSTRUCTOR_COUNT_LABEL, POPULAR_KEYWORDS, SOURCE_COUNT_LABEL } from "@/
  *   부산·울산·경남·경북 700곳 넘는 곳의 강사공고를 매일 아침 모아요
  *   [ 강의 분야, 기관, 지역으로 찾기        🔍 검색 ]
  *   인기 키워드  #늘봄학교 #코딩 #노인복지관 …   ← 누르면 그 말로 공고 검색 (lib/site.ts 의 POPULAR_KEYWORDS)
- *   ┌ 남색 판 ─────────────────────────────┐
- *   │ [448건]        [90건]        [780+]   │  ← 숫자는 0 부터 올라간다 (components/count-up.tsx)
- *   │ 지원가능한 공고 ›  오늘 마감 D-day ›  함께하는 강사님 › │
- *   └──────────────────────────────────────┘
+ *   [지원가능한 공고 448건] [D-day 공고 90건] [함께하는 강사님 780+]   ← 옅은 베이지 칸, 숫자는 0 부터 올라간다 (components/count-up.tsx)
  */
 export default function HomeHero({
   openCount,
   todayDeadlineCount,
-  isMember,
 }: {
   /** 마감 전 공고 수 */
   openCount: number;
   /** 오늘 마감인 공고 수 */
   todayDeadlineCount: number;
-  /** 로그인했는지 (함께하는 강사님 칸: 비회원은 회원가입, 회원은 채용정보로) */
-  isMember: boolean;
 }) {
   return (
     <section className="pt-1 md:pt-4">
       {/* 옅은 남색 바탕 판. 모서리에 큰 동그라미 장식 */}
-      <div className="relative overflow-hidden rounded-[24px] bg-gradient-to-b from-[#F3F6FC] to-[#EAF0FA] px-5 pt-9 pb-24 text-center md:rounded-[32px] md:px-10 md:pt-14 md:pb-32">
+      <div className="relative overflow-hidden rounded-[24px] bg-gradient-to-b from-[#F3F6FC] to-[#EAF0FA] px-5 pt-9 pb-8 text-center md:rounded-[32px] md:px-10 md:pt-14 md:pb-12">
         <span aria-hidden="true" className="absolute -top-16 -right-16 size-48 rounded-full bg-white/60 md:-top-24 md:-right-10 md:size-72" />
         <span aria-hidden="true" className="absolute -bottom-20 -left-14 size-40 rounded-full bg-brand/[0.04] md:size-64" />
 
@@ -50,22 +44,20 @@ export default function HomeHero({
         </div>
       </div>
 
-      {/* 남색 숫자 판: 위 판 아래쪽에 겹쳐 올린다 */}
-      <div className="relative z-10 mx-auto -mt-16 w-[calc(100%-16px)] rounded-[20px] bg-brand px-3 py-4 shadow-[0_16px_40px_rgba(23,48,114,0.25)] md:-mt-20 md:w-[calc(100%-64px)] md:rounded-[24px] md:px-8 md:py-7">
-        <ul className="grid grid-cols-3 gap-2 md:gap-6">
-          <Stat href="/jobs" label="지원가능한 공고" tone="text-brand">
-            <CountUp value={openCount} />
-            <Unit>건</Unit>
-          </Stat>
-          <Stat href="/jobs" label="오늘 마감 D-day" tone="text-accent">
-            <CountUp value={todayDeadlineCount} />
-            <Unit>건</Unit>
-          </Stat>
-          <Stat href={isMember ? "/jobs" : "/signup"} label="함께하는 강사님" tone="text-ink">
-            <InstructorCount />
-          </Stat>
-        </ul>
-      </div>
+      {/* 숫자 세 칸 (예전 모양: 옅은 베이지 칸, 왼쪽 위 이름 + 큰 숫자). 숫자는 0 부터 올라간다 */}
+      <ul className="mt-4 grid grid-cols-3 gap-2 md:mt-6 md:gap-5">
+        <Stat label="지원가능한 공고" tone="text-brand">
+          <CountUp value={openCount} />
+          <Unit>건</Unit>
+        </Stat>
+        <Stat label="D-day 공고" tone="text-accent">
+          <CountUp value={todayDeadlineCount} />
+          <Unit>건</Unit>
+        </Stat>
+        <Stat label="함께하는 강사님" tone="text-ink">
+          <InstructorCount />
+        </Stat>
+      </ul>
     </section>
   );
 }
@@ -92,26 +84,18 @@ function Keywords() {
   );
 }
 
-/** 숫자 칸 하나: 흰 상자 안에 숫자, 아래에 이름 + › (칸 전체가 링크) */
-function Stat({ href, label, tone, children }: { href: string; label: string; tone: string; children: ReactNode }) {
+/** 숫자 칸 하나: 옅은 베이지 칸, 왼쪽 위에 이름, 아래에 큰 숫자 */
+function Stat({ label, tone, children }: { label: string; tone: string; children: ReactNode }) {
   return (
-    <li>
-      <Link href={href} className="group flex flex-col items-center gap-2 md:gap-3">
-        <span
-          className={`nums flex h-14 w-full items-center justify-center rounded-[12px] bg-white text-[24px] leading-none font-black tracking-tight transition-transform group-hover:-translate-y-0.5 md:h-[88px] md:rounded-[16px] md:text-[40px] ${tone}`}
-        >
-          <span>{children}</span>
-        </span>
-        <span className="text-[12px] font-semibold whitespace-nowrap text-white/85 group-hover:text-white md:text-[15px]">
-          {label} <span aria-hidden="true">›</span>
-        </span>
-      </Link>
+    <li className="rounded-card border border-black/[0.06] bg-box px-3 py-4 md:px-7 md:py-7">
+      <p className="text-[11px] font-semibold text-muted md:text-[14px]">{label}</p>
+      <p className={`nums mt-1 text-[26px] leading-none font-black tracking-tight md:mt-2 md:text-[44px] ${tone}`}>{children}</p>
     </li>
   );
 }
 
 function Unit({ children }: { children: ReactNode }) {
-  return <span className="ml-0.5 text-[12px] md:text-[17px]">{children}</span>;
+  return <span className="ml-0.5 text-[13px] md:text-[18px]">{children}</span>;
 }
 
 /** "780+" → 780 까지 올라가고 "+" 는 그대로. 숫자로 시작하지 않으면 그대로 */
