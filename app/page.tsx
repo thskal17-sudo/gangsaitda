@@ -8,11 +8,10 @@ import { daysBetween, formatKoreanDate, todayInSeoul } from "@/lib/date";
 import { homeCourses } from "@/lib/home-ads";
 import { getOpenJobTitles, getOpenJobs, getTodayDeadlineCount, type Job, type JobTitle } from "@/lib/jobs";
 import { getCurrentMember, getMemberType } from "@/lib/member";
-import { type NoticeSummary, getRecentNotices } from "@/lib/notices";
 import { countByRegion, parseRegionParam, regionGroupOfJob } from "@/lib/regions";
 import { type SavedJob, getMySavedJobs } from "@/lib/saved-jobs";
-import { INSTRUCTOR_COUNT_LABEL, SOURCE_COUNT_LABEL } from "@/lib/site";
-import JobSearch from "@/components/job-search";
+import AutoScrollRow from "@/components/auto-scroll-row";
+import HomeHero from "@/components/home-hero";
 import SaveJobButton from "@/components/save-job-button";
 import RegionTabs from "@/components/region-tabs";
 
@@ -26,12 +25,11 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
 
   // 공고 탭과 같은 규칙: 회원은 기관·지역·마감일까지, 비회원은 제목만 받는다.
   const member = await getCurrentMember();
-  const [openJobs, todayDeadlineCount, memberType, courses, recentNotices] = await Promise.all([
+  const [openJobs, todayDeadlineCount, memberType, courses] = await Promise.all([
     member ? getOpenJobs(today) : getOpenJobTitles(today),
     getTodayDeadlineCount(today),
     getMemberType(),
     homeCourses(today),
-    getRecentNotices(),
   ]);
   const params = await searchParams;
   // 지역 탭 (?region=부산): 표만 그 권역으로 줄인다. 위쪽 숫자(지원가능한 공고 N건)는 전체 기준.
@@ -61,105 +59,40 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
         </p>
       )}
 
-      {/* ① 첫인사: 제목 + 숫자 세 칸(지원가능한 공고 · D-day 공고 · 함께하는 강사님). 제목의 N 은 로고 "잇"의 빨강 */}
-      <section className="pt-2 md:pt-6">
-        <h1 className="text-[30px] leading-[1.3] font-black tracking-tight md:text-[52px] md:leading-[1.2]">
-          오늘 지원가능한
-          <br />
-          강사공고 <span className="nums text-logo-red">{openJobs.length}</span>건
-        </h1>
-        <p className="mt-3 text-[15px] leading-relaxed text-muted md:mt-5 md:text-[18px]">
-          부산·울산·경남·경북 교육청, 시·군·구청, 복지관, 대학 평생교육원 등
-          <br className="hidden md:block" />{" "}
-          <b className="nums font-bold text-brand">{SOURCE_COUNT_LABEL}곳 넘는 곳</b>의 공고를 매일 아침 확인해서 올려요.
-        </p>
-        <ul className="mt-5 grid grid-cols-3 gap-2 md:mt-8 md:gap-5">
-          {[
-            { label: "지원가능한 공고", value: openJobs.length, unit: "건", tone: "text-brand" },
-            { label: "D-day 공고", value: todayDeadlineCount, unit: "건", tone: "text-accent" },
-            // 함께하는 강사 수는 lib/site.ts 의 INSTRUCTOR_COUNT_LABEL
-            { label: "함께하는 강사님", value: INSTRUCTOR_COUNT_LABEL, unit: "", tone: "text-ink" },
-          ].map((t) => (
-            <li key={t.label} className="rounded-card border border-black/[0.06] bg-box px-3 py-4 md:px-7 md:py-7">
-              <p className="text-[11px] font-semibold text-muted md:text-[14px]">{t.label}</p>
-              <p className={`nums mt-1 text-[26px] leading-none font-black tracking-tight md:mt-2 md:text-[44px] ${t.tone}`}>
-                {t.value}
-                {t.unit && <span className="ml-0.5 text-[13px] md:text-[18px]">{t.unit}</span>}
-              </p>
-            </li>
-          ))}
-        </ul>
-        <div className="mt-5 flex gap-3 md:mt-8">
-          <ButtonLink href="/jobs" primary>
-            전체 공고 보기
-          </ButtonLink>
-          {!member && <ButtonLink href="/signup">무료 회원가입</ButtonLink>}
-        </div>
-      </section>
-
-      {/* ①-0 최근 공지 3개 (공지가 있을 때만). 휴대폰에서 공지사항으로 들어가는 길 */}
-      {recentNotices.length > 0 && <RecentNotices notices={recentNotices} today={today} />}
+      {/* ① 첫인사: 질문 제목 · 검색칸 · 인기 키워드 · 숫자 세 칸 (components/home-hero.tsx) */}
+      <HomeHero openCount={openJobs.length} todayDeadlineCount={todayDeadlineCount} />
 
       {/* ①-1 관심 공고 마감 임박 (강사 회원, 해당 공고가 있을 때만) */}
       {urgentSaved.length > 0 && <SavedDeadlineBox jobs={urgentSaved} today={today} />}
 
-      {/* ② 바로가기. PC 에서는 나란히
-          비회원: 강사 가입 + 강사섭외 / 강사 회원: 내 프로필 + 내 지원 현황 / 기관 회원: 강사섭외 의뢰 + 내 의뢰
-          (회원 종류를 모르면 예전처럼 내 프로필 + 강사섭외) */}
-      <div className="mt-5 grid grid-cols-1 gap-3 md:mt-12 md:grid-cols-2 md:gap-6">
-        {memberType === "기관" ? (
-          <>
-            <ShortcutBox href="/request" title="강사가 필요하신가요?" description="학교·기관 강사섭외 의뢰하기" highlight />
-            <ShortcutBox href="/account/requests" title="내 의뢰" description="보낸 의뢰와 추천 강사 보기" />
-          </>
-        ) : (
-          <>
-            {member ? (
-              <ShortcutBox
-                href="/account/profile"
-                title="섭외받을 프로필을 등록해보세요"
-                description="기관 의뢰가 오면 운영자가 골라 전달해 드려요"
-                highlight
-              />
-            ) : (
-              <ShortcutBox
-                href="/signup"
-                title="강사로 활동하고 계신가요?"
-                description="무료 가입하면 기관·마감일·지원 방법까지 볼 수 있어요"
-                highlight
-              />
-            )}
-            {memberType === "강사" && (
-              <ShortcutBox href="/account/applications" title="내 지원 현황" description="담아 둔 관심 공고와 지원·추천 진행 보기" />
-            )}
-            {memberType !== "강사" && (
-              <ShortcutBox href="/request" title="강사가 필요하신가요?" description="학교·기관 강사섭외 의뢰하기" />
-            )}
-          </>
-        )}
-      </div>
-
-      {/* ③ 교육과정 */}
+      {/* ② 강사잇다 레터 (교육과정·광고 카드): 제목 + 전체 보기, 아래에 저절로 천천히 옆으로 흐르는 한 줄 (마우스를 올리거나 누르면 멈춤, 휴대폰은 손으로 밀기도 됨).
+          PC 는 3장씩 보인다 */}
       <section aria-labelledby="courses-title" className="mt-8 md:mt-12">
-        <SectionHead id="courses-title" title="강사 경력에 더하는 교육과정" href="/certificates" />
-        {/* 휴대폰: 옆으로 밀어 보는 한 줄 / PC: 3칸 */}
-        <ul className="-mr-4 mt-3.5 flex snap-x gap-3 overflow-x-auto pr-4 pb-1 md:mr-0 md:mt-5 md:grid md:grid-cols-3 md:gap-8 md:overflow-visible md:p-0">
-          {courses.map((course, i) => (
-            <li key={i} className="w-60 shrink-0 snap-start md:w-auto">
-              <CourseCard course={course} />
-            </li>
+        <SectionHead id="courses-title" title="강사잇다 레터" href="/certificates" />
+        <AutoScrollRow
+          items={courses.map((course, i) => (
+            <CourseCard key={i} course={course} />
           ))}
-        </ul>
+          listClassName="-mr-4 mt-3.5 flex gap-3 overflow-x-auto pr-4 pb-1 md:mr-0 md:mt-5 md:gap-8 md:pr-0 md:pb-0"
+          itemClassName="w-60 shrink-0 snap-start md:w-[calc((100%-4rem)/3)]"
+        />
       </section>
 
-      {/* ④ 공고 표 (마감 가까운 순) */}
-      <section aria-label="마감이 가까운 공고" className="mt-9 md:mt-16">
-        {/* 검색칸: 홈은 7건만 보여주므로, 검색하면 공고 화면(/jobs)으로 가서 결과를 모두 보여준다. 고른 지역은 같이 넘긴다. */}
-        <div className="mb-3 md:mb-4">
-          <JobSearch query="" basePath="/jobs" keepParams={region ? { region } : {}} surface="gray" />
-        </div>
-        <div className="mb-4 md:mb-6">
-          <RegionTabs active={region} counts={countByRegion(openJobs)} total={openJobs.length} basePath="/" />
+      {/* ③ 마감이 가까운 공고 (교육과정 바로 아래). 제목 + '지역' 칩 + 공고 표. 검색은 맨 위 검색칸에서 */}
+      <section id="home-jobs" aria-labelledby="home-jobs-title" className="mt-10 scroll-mt-20 md:mt-16">
+        <h2 id="home-jobs-title" className="text-[20px] leading-snug font-black tracking-tight md:text-[24px]">
+          마감이 가까운 공고를 지금 확인해 보세요.
+        </h2>
+        <div className="mt-3 mb-4 flex items-center gap-3 md:mt-4 md:mb-6">
+          <span className="shrink-0 text-[13px] font-bold text-ink">지역</span>
+          <RegionTabs
+            active={region}
+            counts={countByRegion(openJobs)}
+            total={openJobs.length}
+            basePath="/"
+            variant="small"
+            anchor="home-jobs"
+          />
         </div>
         <JobTableHead isMember={member !== null} withStar={showStar} />
         {homeJobs.length === 0 ? (
@@ -194,6 +127,42 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
           {!member && <ButtonLink href="/signup">무료 회원가입</ButtonLink>}
         </div>
       </section>
+
+      {/* ④ 바로가기 (맨 아래). PC 에서는 나란히
+          비회원: 강사 가입 + 강사섭외 / 강사 회원: 내 프로필 + 내 지원 현황 / 기관 회원: 강사섭외 의뢰 + 내 의뢰
+          (회원 종류를 모르면 예전처럼 내 프로필 + 강사섭외) */}
+      <div className="mt-10 grid grid-cols-1 gap-3 md:mt-16 md:grid-cols-2 md:gap-6">
+        {memberType === "기관" ? (
+          <>
+            <ShortcutBox href="/request" title="강사가 필요하신가요?" description="학교·기관 강사섭외 의뢰하기" highlight />
+            <ShortcutBox href="/account/requests" title="내 의뢰" description="보낸 의뢰와 추천 강사 보기" />
+          </>
+        ) : (
+          <>
+            {member ? (
+              <ShortcutBox
+                href="/account/profile"
+                title="섭외받을 프로필을 등록해보세요"
+                description="기관 의뢰가 오면 운영자가 골라 전달해 드려요"
+                highlight
+              />
+            ) : (
+              <ShortcutBox
+                href="/signup"
+                title="강사로 활동하고 계신가요?"
+                description="무료 가입하면 기관·마감일·지원 방법까지 볼 수 있어요"
+                highlight
+              />
+            )}
+            {memberType === "강사" && (
+              <ShortcutBox href="/account/applications" title="내 지원 현황" description="담아 둔 관심 공고와 지원·추천 진행 보기" />
+            )}
+            {memberType !== "강사" && (
+              <ShortcutBox href="/request" title="강사가 필요하신가요?" description="학교·기관 강사섭외 의뢰하기" />
+            )}
+          </>
+        )}
+      </div>
     </div>
   );
 }
@@ -486,39 +455,4 @@ function LockIcon() {
       <path d="M8 10.5V7.5a4 4 0 0 1 8 0v3" />
     </svg>
   );
-}
-
-/** 홈 · 최근 공지 칸. 위에 [공지] 공지사항 ··· 전체 ›, 아래에 공지 제목 + 올린 날짜 (최대 3줄). */
-function RecentNotices({ notices, today }: { notices: NoticeSummary[]; today: string }) {
-  return (
-    <section aria-labelledby="home-notices-title" className="mt-5 rounded-card bg-bg px-4 pt-2 pb-1.5 md:mt-8 md:px-5">
-      <div className="flex items-center justify-between gap-2">
-        <h2 id="home-notices-title" className="flex items-center gap-1.5 py-1.5">
-          {/* 눈에 띄게 주황(로고 "잇") 바탕에 흰 글씨 */}
-          <span className="rounded-badge bg-accent px-2.5 py-1 text-[13px] leading-none font-bold text-white">공지</span>
-          <span className="text-[15px] font-bold tracking-tight text-ink md:text-[16px]">공지사항</span>
-        </h2>
-        <Link href="/notices" className="shrink-0 py-2 pl-2 text-[13px] font-semibold text-muted hover:text-ink">
-          전체 ›
-        </Link>
-      </div>
-      <ul>
-        {notices.map((n) => (
-          <li key={n.id} className="border-t border-line first:border-t-0">
-            <Link href={`/notices/${n.id}`} className="group flex items-center gap-2.5 py-2.5">
-              <span aria-hidden="true" className="size-1.5 shrink-0 rounded-full bg-accent" />
-              <span className="min-w-0 flex-1 truncate text-[14px] font-semibold text-ink group-hover:underline md:text-[15px]">{n.title}</span>
-              <span className="nums shrink-0 text-[12px] text-muted md:text-[13px]">{shortDate(n.createdDate, today)}</span>
-            </Link>
-          </li>
-        ))}
-      </ul>
-    </section>
-  );
-}
-
-/** 공지 날짜 짧게: 올해면 "12.01", 다른 해면 "2025.12.01" */
-function shortDate(date: string, today: string): string {
-  const [y, m, d] = date.split("-");
-  return y === today.slice(0, 4) ? `${m}.${d}` : `${y}.${m}.${d}`;
 }

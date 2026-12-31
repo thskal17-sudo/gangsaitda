@@ -12,6 +12,8 @@ export default function RegionTabs({
   total,
   basePath,
   keepParams = {},
+  variant = "default",
+  anchor,
 }: {
   /** 지금 고른 권역. null 이면 전체 */
   active: RegionGroup | null;
@@ -23,13 +25,18 @@ export default function RegionTabs({
   basePath: string;
   /** 같이 남겨야 하는 주소 값 (예: { view: "today" }) */
   keepParams?: Record<string, string>;
+  /** small: 홈 '마감이 가까운 공고'의 작은 칩 (고른 칸은 남색) */
+  variant?: "default" | "small";
+  /** 누른 뒤 이 자리로 내려오게 할 주소 끝 #이름 (예: "home-jobs") */
+  anchor?: string;
 }) {
   const hrefOf = (group: RegionGroup | null) => {
     const params = new URLSearchParams(keepParams);
     if (group) params.set("region", group);
     const query = params.toString();
-    return query ? `${basePath}?${query}` : basePath;
+    return (query ? `${basePath}?${query}` : basePath) + (anchor ? `#${anchor}` : "");
   };
+  const small = variant === "small";
   const tabs: { group: RegionGroup | null; label: string; count: number }[] = [
     { group: null, label: "전체", count: total },
     ...REGION_GROUPS.map((group) => ({ group, label: group, count: counts[group] })),
@@ -45,12 +52,18 @@ export default function RegionTabs({
               <Link
                 href={hrefOf(tab.group)}
                 aria-current={isActive ? "page" : undefined}
-                className={`flex h-9 items-center gap-1.5 rounded-badge px-3.5 text-[14px] font-bold whitespace-nowrap transition-colors md:h-10 md:px-4 md:text-[15px] ${
-                  isActive ? "bg-ink text-white" : "bg-bg text-[#4E5968] hover:bg-line"
-                }`}
+                className={
+                  small
+                    ? `flex h-8 items-center gap-1 rounded-badge border px-3 text-[13px] font-bold whitespace-nowrap transition-colors ${
+                        isActive ? "border-brand bg-brand text-white" : "border-line bg-white text-[#4E5968] hover:border-brand/30"
+                      }`
+                    : `flex h-9 items-center gap-1.5 rounded-badge px-3.5 text-[14px] font-bold whitespace-nowrap transition-colors md:h-10 md:px-4 md:text-[15px] ${
+                        isActive ? "bg-ink text-white" : "bg-bg text-[#4E5968] hover:bg-line"
+                      }`
+                }
               >
                 {tab.label}
-                <span className={`nums text-[12px] font-semibold md:text-[13px] ${isActive ? "text-white/70" : "text-muted"}`}>
+                <span className={`nums font-semibold ${small ? "text-[12px]" : "text-[12px] md:text-[13px]"} ${isActive ? "text-white/70" : "text-muted"}`}>
                   {tab.count}
                 </span>
               </Link>

@@ -36,7 +36,7 @@ export default async function AdminDashboardPage({ searchParams }: PageProps<"/a
 
   return (
     <AdminShell active="dashboard">
-      <h1 className="text-[26px] font-bold leading-snug tracking-tight md:text-[30px]">현황</h1>
+      <h1 className="text-[26px] font-extrabold leading-snug tracking-tight text-brand md:text-[30px]">현황</h1>
       <p className="nums mt-1 text-sm text-muted">{formatKoreanDate(today)} 기준</p>
 
       {stats ? <Dashboard stats={stats} today={today} period={period} /> : <SetupNotice />}
@@ -80,8 +80,10 @@ function Dashboard({ stats, today, period }: { stats: SiteStats; today: string; 
         {tiles.map((t) => {
           const inner = (
             <>
+              {/* 그림처럼 칸 위쪽에 주황 줄 */}
+              <span aria-hidden="true" className="mb-3 block h-[3px] rounded-badge bg-accent" />
               <dt className="text-[13px] font-medium text-muted">{t.label}</dt>
-              <dd className="nums mt-1 text-[26px] font-bold tracking-tight text-ink">
+              <dd className="nums mt-1 text-[26px] font-extrabold tracking-tight text-brand">
                 {t.value.toLocaleString("ko-KR")}
                 <span className="ml-0.5 text-[15px] font-semibold text-muted">{t.unit}</span>
               </dd>
@@ -89,11 +91,11 @@ function Dashboard({ stats, today, period }: { stats: SiteStats; today: string; 
             </>
           );
           return t.href ? (
-            <Link key={t.label} href={t.href} className="rounded-card bg-white p-4 transition-colors hover:bg-white/70 md:p-5">
+            <Link key={t.label} href={t.href} className="rounded-card border border-line bg-white p-4 transition-colors hover:bg-white/70 md:p-5">
               {inner}
             </Link>
           ) : (
-            <div key={t.label} className="rounded-card bg-white p-4 md:p-5">
+            <div key={t.label} className="rounded-card border border-line bg-white p-4 md:p-5">
               {inner}
             </div>
           );
@@ -112,7 +114,7 @@ function Dashboard({ stats, today, period }: { stats: SiteStats; today: string; 
             href={p === DEFAULT_DAYS ? "/admin" : `/admin?days=${p}`}
             aria-current={p === period ? "true" : undefined}
             className={`nums flex h-9 items-center rounded-badge px-4 text-[14px] font-semibold ${
-              p === period ? "bg-ink text-white" : "bg-white text-muted hover:text-ink"
+              p === period ? "bg-brand text-white" : "bg-bg text-muted hover:text-ink"
             }`}
           >
             {p}일
@@ -123,8 +125,8 @@ function Dashboard({ stats, today, period }: { stats: SiteStats; today: string; 
       <ViewsChart days={stats.daily} />
 
       <div className="mt-4 grid grid-cols-[minmax(0,1fr)] gap-4 md:grid-cols-2">
-        <section className="rounded-card bg-white p-5 md:p-6">
-          <h2 className="text-[18px] font-bold tracking-tight">많이 본 공고</h2>
+        <section className="rounded-card border border-line bg-white p-5 md:p-6">
+          <h2 className="text-[18px] font-extrabold tracking-tight text-brand">많이 본 공고</h2>
           <p className="mt-0.5 text-[13px] text-muted">최근 {period}일 · 공고 화면이 열린 횟수</p>
           {stats.topJobs.length === 0 ? (
             <Empty />
@@ -143,14 +145,14 @@ function Dashboard({ stats, today, period }: { stats: SiteStats; today: string; 
           )}
         </section>
 
-        <section className="rounded-card bg-white p-5 md:p-6">
-          <h2 className="text-[18px] font-bold tracking-tight">들어온 경로</h2>
+        <section className="rounded-card border border-line bg-white p-5 md:p-6">
+          <h2 className="text-[18px] font-extrabold tracking-tight text-brand">들어온 경로</h2>
           <p className="mt-0.5 text-[13px] text-muted">최근 {period}일 · 사이트에 처음 들어온 곳의 종류</p>
           {stats.sources.length === 0 ? <Empty /> : <SourceBars sources={stats.sources} />}
         </section>
 
-        <section className="rounded-card bg-white p-5 md:p-6">
-          <h2 className="text-[18px] font-bold tracking-tight">들어온 사이트 자세히</h2>
+        <section className="rounded-card border border-line bg-white p-5 md:p-6">
+          <h2 className="text-[18px] font-extrabold tracking-tight text-brand">들어온 사이트 자세히</h2>
           <p className="mt-0.5 text-[13px] text-muted">최근 {period}일 · 바로 전에 보던 사이트 이름 (많은 순 20개)</p>
           {stats.hosts.length === 0 ? (
             <Empty />
@@ -213,9 +215,9 @@ function ViewsChart({ days }: { days: DailyStat[] }) {
   });
 
   return (
-    <section className="mt-4 rounded-card bg-white p-5 md:p-6">
+    <section className="mt-4 rounded-card border border-line bg-white p-5 md:p-6">
       <div className="flex flex-wrap items-baseline justify-between gap-x-4">
-        <h2 className="text-[18px] font-bold tracking-tight">최근 {days.length}일 열람 수</h2>
+        <h2 className="text-[18px] font-extrabold tracking-tight text-brand">최근 {days.length}일 열람 수</h2>
         <p className="nums text-[13px] text-muted">
           합계 <span className="font-semibold text-ink">{total.toLocaleString("ko-KR")}</span>회 · 하루 최대 {peak.toLocaleString("ko-KR")}회
         </p>
@@ -229,8 +231,8 @@ function ViewsChart({ days }: { days: DailyStat[] }) {
 /** 홍보 링크(?from=이름)별 들어온 수와 쓰는 법 */
 function CampaignCard({ campaigns, period }: { campaigns: SiteStats["campaigns"]; period: Period }) {
   return (
-    <section className="rounded-card bg-white p-5 md:p-6">
-      <h2 className="text-[18px] font-bold tracking-tight">홍보 링크별</h2>
+    <section className="rounded-card border border-line bg-white p-5 md:p-6">
+      <h2 className="text-[18px] font-extrabold tracking-tight text-brand">홍보 링크별</h2>
       <p className="mt-0.5 text-[13px] text-muted">최근 {period}일 · 이름표를 붙인 링크로 들어온 수</p>
       {campaigns.length === 0 ? (
         <p className="mt-3 rounded-control bg-bg p-5 text-center text-sm text-muted">아직 이름표를 붙인 링크로 들어온 기록이 없어요.</p>
@@ -275,9 +277,9 @@ function GrowthCharts({ growth }: { growth: Growth }) {
   return (
     <div className="mt-4 grid grid-cols-[minmax(0,1fr)] gap-4 md:grid-cols-2">
       {charts.map((c) => (
-        <section key={c.key} className="rounded-card bg-white p-5 md:p-6">
+        <section key={c.key} className="rounded-card border border-line bg-white p-5 md:p-6">
           <div className="flex flex-wrap items-baseline justify-between gap-x-4">
-            <h2 className="text-[18px] font-bold tracking-tight">
+            <h2 className="text-[18px] font-extrabold tracking-tight text-brand">
               <Link href={c.href} className="hover:underline">
                 {c.title}
               </Link>
@@ -362,8 +364,8 @@ function Empty() {
 /** 데이터베이스에 열람 수 표를 아직 만들지 않았을 때 */
 function SetupNotice() {
   return (
-    <div className="mt-5 rounded-card bg-white p-5 md:p-6">
-      <h2 className="text-[18px] font-bold tracking-tight">현황 숫자를 아직 볼 수 없어요</h2>
+    <div className="mt-5 rounded-card border border-line bg-white p-5 md:p-6">
+      <h2 className="text-[18px] font-extrabold tracking-tight text-brand">현황 숫자를 아직 볼 수 없어요</h2>
       <p className="mt-2 text-[15px] leading-relaxed text-muted">
         Supabase 관리 화면 → SQL Editor 에 <code className="rounded bg-bg px-1.5 py-0.5 text-ink">supabase/page-views.sql</code> 내용을
         붙여넣고 Run 을 한 번 눌러 주세요. 그다음부터 화면이 열린 횟수가 쌓이기 시작합니다.

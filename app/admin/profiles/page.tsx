@@ -54,12 +54,12 @@ export default async function AdminProfilesPage({ searchParams }: PageProps<"/ad
         </p>
       )}
 
-      <div className="mt-5 flex flex-col gap-3 rounded-card bg-white p-4 md:p-5">
+      <div className="mt-5 flex flex-col gap-3 rounded-card border border-line bg-white p-4 md:p-5">
         <FilterRow basePath="/admin/profiles" label="분야" name="field" values={PROFILE_FIELDS} current={field} other={{ region }} />
         <FilterRow basePath="/admin/profiles" label="지역" name="region" values={PROFILE_REGIONS} current={region} other={{ field }} />
       </div>
 
-      <div className="mt-4 rounded-card bg-white p-4 md:p-5">
+      <div className="mt-4 rounded-card border border-line bg-white p-4 md:p-5">
         <p className="text-sm text-muted">
           {(field || region) && <>{[field, region].filter(Boolean).join(" · ")} · </>}
           <span className="nums font-semibold text-ink">{shown.length}</span>명

@@ -22,7 +22,7 @@ export const TABS = [
   },
   {
     href: "/certificates",
-    label: "자기개발",
+    label: "자기계발",
     icon: (
       <>
         <circle cx="12" cy="9" r="5.5" />
@@ -44,7 +44,7 @@ export const TABS = [
 ];
 
 /**
- * PC 위쪽 메뉴 4칸: 채용정보 · 자기개발 · 강사섭외 · 공지사항.
+ * PC 위쪽 메뉴 4칸: 채용정보 · 자기계발 · 강사섭외 · 공지사항.
  * 홈은 왼쪽 로고, 로그인·회원가입·마이페이지는 오른쪽 버튼(components/header-auth.tsx), 로그아웃은 마이페이지 안.
  * 공지사항은 휴대폰 하단 탭에는 없고, 홈 공지 칸과 사이트 맨 아래 링크로 들어간다.
  */

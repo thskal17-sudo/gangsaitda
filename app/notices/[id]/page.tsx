@@ -42,10 +42,10 @@ export default async function NoticePage({ params }: PageProps<"/notices/[id]">)
       {imageUrl && (
         // 운영자가 올린 사진 (저장소 공개 주소). 크기가 제각각이라 가로에 맞추고 비율은 그대로 둔다.
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={imageUrl} alt={notice.title} className="mt-5 block h-auto w-full rounded-card bg-white" />
+        <img src={imageUrl} alt={notice.title} className="mt-5 block h-auto w-full rounded-card border border-line bg-white" />
       )}
 
-      <div className="mt-5 rounded-card bg-white p-5 text-[15px] leading-relaxed whitespace-pre-line text-ink [overflow-wrap:anywhere] md:p-8 md:text-[16px]">
+      <div className="mt-5 rounded-card border border-line bg-white p-5 text-[15px] leading-relaxed whitespace-pre-line text-ink [overflow-wrap:anywhere] md:p-8 md:text-[16px]">
         <LinkedText text={notice.body} />
       </div>
     </article>

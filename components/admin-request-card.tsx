@@ -40,7 +40,7 @@ export default function RequestCard({
   ];
 
   return (
-    <li className="rounded-card bg-white p-5 md:p-6">
+    <li className="rounded-card border border-line bg-white p-5 md:p-6">
       {showKind && (
         <p
           className={`mb-2.5 inline-flex items-center gap-1.5 rounded-control px-3 py-1.5 text-[14px] font-bold ${

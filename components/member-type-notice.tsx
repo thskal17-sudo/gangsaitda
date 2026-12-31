@@ -27,7 +27,7 @@ export default function MemberTypeNotice({ need, description }: { need: MemberTy
   if (description) text.description = description;
 
   return (
-    <section className="rounded-card bg-white p-6 text-center md:p-10">
+    <section className="rounded-card border border-line bg-white p-6 text-center md:p-10">
       <h2 className="text-lg font-bold text-ink">{text.title}</h2>
       <p className="mt-2 text-sm leading-relaxed text-muted">
         {text.description}

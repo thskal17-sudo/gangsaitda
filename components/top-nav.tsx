@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { PC_TABS, isTabActive } from "@/components/nav-tabs";
 
 /**
- * PC 화면(가로 768px 이상)의 위쪽 메뉴 4칸 (채용정보 · 자기개발 · 강사섭외 · 공지사항). 휴대폰에서는 숨기고 하단 탭을 쓴다.
+ * PC 화면(가로 768px 이상)의 위쪽 메뉴 4칸 (채용정보 · 자기계발 · 강사섭외 · 공지사항). 휴대폰에서는 숨기고 하단 탭을 쓴다.
  * 홈은 왼쪽 로고, 로그인·회원가입·마이페이지는 오른쪽 버튼, 로그아웃은 마이페이지 안에 있다.
  */
 export default function TopNav() {

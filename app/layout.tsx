@@ -60,7 +60,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
 
   return (
     <html lang="ko" className="antialiased">
-      <body className="flex min-h-dvh flex-col bg-bg font-sans text-ink">
+      <body className="flex min-h-dvh flex-col bg-white font-sans text-ink">
         <header className="sticky top-0 z-10 mx-auto w-full max-w-[430px] shrink-0 bg-white/90 backdrop-blur md:max-w-none">
           <div className="mx-auto flex h-14 items-center justify-between px-4 md:h-16 md:max-w-[1080px] md:px-8">
             {/* 로고 그림 (public/logo.png, 배경 투명). 글자 대신 그림이라 로고 모양이 그대로 나온다. */}

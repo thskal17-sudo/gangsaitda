@@ -114,7 +114,7 @@ export default async function MyRequestPage({ params, searchParams }: PageProps<
         </p>
       )}
 
-      <details className="mt-4 rounded-card bg-white p-5">
+      <details className="mt-4 rounded-card border border-line bg-white p-5">
         <summary className="cursor-pointer text-[15px] font-semibold text-ink">보낸 의뢰 내용 보기</summary>
         <dl className="mt-3 grid gap-x-6 gap-y-2 text-[14px] md:grid-cols-[110px_minmax(0,1fr)]">
           {details
@@ -129,7 +129,7 @@ export default async function MyRequestPage({ params, searchParams }: PageProps<
       </details>
 
       {done && (
-        <div className="mt-4 rounded-card bg-white p-6 text-center">
+        <div className="mt-4 rounded-card border border-line bg-white p-6 text-center">
           <p className="text-[17px] font-bold text-ink">섭외가 끝난 의뢰예요</p>
           <p className="mt-2 text-[15px] leading-relaxed text-muted">
             개인정보 보호를 위해 강사님 프로필·파일·연락처는 더 이상 보이지 않아요.
@@ -143,7 +143,7 @@ export default async function MyRequestPage({ params, searchParams }: PageProps<
       <PostingCard requestId={request.id} posting={posting} kind={request.kind} />
 
       {done ? null : !request.verified ? (
-        <div className="mt-4 rounded-card bg-white p-6 text-center">
+        <div className="mt-4 rounded-card border border-line bg-white p-6 text-center">
           <p className="text-[17px] font-bold text-ink">{request.kind === "직접" ? "운영자가 공고를 확인하고 있어요" : "운영자가 의뢰를 확인하고 있어요"}</p>
           <p className="mt-2 text-[15px] leading-relaxed text-muted">
             기관 확인을 위해 기관 대표번호나 담당자 연락처로 연락드릴 수 있어요.
@@ -165,7 +165,7 @@ export default async function MyRequestPage({ params, searchParams }: PageProps<
           </p>
 
           {matches.length === 0 ? (
-            <p className="mt-4 rounded-card bg-white p-6 text-center text-[15px] text-muted">운영자가 의뢰에 맞는 강사님을 찾고 있어요.</p>
+            <p className="mt-4 rounded-card border border-line bg-white p-6 text-center text-[15px] text-muted">운영자가 의뢰에 맞는 강사님을 찾고 있어요.</p>
           ) : (
             <ul className="mt-4 flex flex-col gap-3">
               {matches.map((m) => (
@@ -174,7 +174,7 @@ export default async function MyRequestPage({ params, searchParams }: PageProps<
             </ul>
           )}
 
-          <div className="mt-6 rounded-card bg-white p-5 md:p-6">
+          <div className="mt-6 rounded-card border border-line bg-white p-5 md:p-6">
             <h2 className="text-[17px] font-bold text-ink">마음에 드는 강사님이 없나요?</h2>
             {request.moreRequested ? (
               <p className="mt-2 text-[15px] leading-relaxed text-muted">
@@ -194,7 +194,7 @@ export default async function MyRequestPage({ params, searchParams }: PageProps<
 /** 완료된 의뢰의 강의 만족도 칸. 남긴 뒤에도 고칠 수 있다. */
 function FeedbackCard({ requestId, feedback }: { requestId: string; feedback: MyFeedback | null }) {
   return (
-    <div className="mt-4 rounded-card bg-white p-5 md:p-6">
+    <div className="mt-4 rounded-card border border-line bg-white p-5 md:p-6">
       <h2 className="text-[17px] font-bold text-ink">강의는 어떠셨나요?</h2>
       <p className="mt-1 text-[14px] leading-relaxed text-muted">
         {feedback ? (
@@ -218,7 +218,7 @@ function PostingCard({ requestId, posting, kind }: { requestId: string; posting:
   // 의뢰: 공고는 강사잇다가 써서 확인 요청을 보낸다 (기관이 직접 쓰지 않음)
   if (!posting && kind === "의뢰") {
     return (
-      <div className="mt-4 rounded-card bg-white p-5 md:p-6">
+      <div className="mt-4 rounded-card border border-line bg-white p-5 md:p-6">
         <h2 className="text-[17px] font-bold text-ink">강사잇다가 모집 공고를 준비하고 있어요</h2>
         <p className="mt-1 text-[14px] leading-relaxed text-muted">
           다 쓰면 이메일과 이 화면으로 확인 요청을 드려요. 확인해 주시면 바로 채용정보에 올라가고, 일정이 맞는 강사님들이 직접 지원해요.
@@ -231,7 +231,7 @@ function PostingCard({ requestId, posting, kind }: { requestId: string; posting:
   if (posting && (posting.status === "기관 확인 중" || posting.status === "수정 요청")) {
     const waiting = posting.status === "수정 요청";
     return (
-      <div className={`mt-4 rounded-card bg-white p-5 md:p-6 ${waiting ? "" : "ring-2 ring-brand"}`}>
+      <div className={`mt-4 rounded-card border border-line bg-white p-5 md:p-6 ${waiting ? "" : "ring-2 ring-brand"}`}>
         <div className="flex flex-wrap items-center gap-2">
           <h2 className="text-[17px] font-bold text-ink">{waiting ? "강사 모집 공고" : "모집 공고를 확인해 주세요"}</h2>
           <span className={`rounded-badge px-2.5 py-0.5 text-[12px] font-semibold ${waiting ? "bg-bg text-muted" : "bg-brand text-white"}`}>
@@ -272,7 +272,7 @@ function PostingCard({ requestId, posting, kind }: { requestId: string; posting:
 
   if (!posting) {
     return (
-      <div className="mt-4 flex flex-col gap-3 rounded-card bg-white p-5 md:flex-row md:items-center md:justify-between md:p-6">
+      <div className="mt-4 flex flex-col gap-3 rounded-card border border-line bg-white p-5 md:flex-row md:items-center md:justify-between md:p-6">
         <div>
           <h2 className="text-[17px] font-bold text-ink">강사 모집 공고도 올려 보세요</h2>
           <p className="mt-1 text-[14px] leading-relaxed text-muted">
@@ -296,7 +296,7 @@ function PostingCard({ requestId, posting, kind }: { requestId: string; posting:
         : { text: "운영자 검토 중", className: "bg-brand/10 text-brand" };
 
   return (
-    <div className="mt-4 rounded-card bg-white p-5 md:p-6">
+    <div className="mt-4 rounded-card border border-line bg-white p-5 md:p-6">
       <div className="flex flex-wrap items-center gap-2">
         <h2 className="text-[17px] font-bold text-ink">강사 모집 공고</h2>
         <span className={`rounded-badge px-2.5 py-0.5 text-[12px] font-semibold ${badge.className}`}>{badge.text}</span>
@@ -346,7 +346,7 @@ function MatchCard({ requestId, match: m }: { requestId: string; match: MyMatch 
   const fileHref = (kind: "plan" | "profile") => `/account/requests/${requestId}/file/${m.id}?kind=${kind}`;
 
   return (
-    <li className={`rounded-card bg-white p-5 md:p-6 ${closed ? "opacity-60" : ""}`}>
+    <li className={`rounded-card border border-line bg-white p-5 md:p-6 ${closed ? "opacity-60" : ""}`}>
       <div className="flex flex-wrap items-center gap-2">
         <span className="text-[19px] font-bold tracking-tight text-ink">{m.name} 강사님</span>
         {m.applied && <span className="rounded-badge bg-ok/10 px-2.5 py-0.5 text-[12px] font-semibold text-ok">직접 지원</span>}

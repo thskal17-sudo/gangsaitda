@@ -133,7 +133,7 @@ export default async function AdminRequestMatchPage({ params, searchParams }: Pa
       </ul>
 
       {/* ① 기관 확인 */}
-      <section aria-labelledby="verify-title" className="mt-4 rounded-card bg-white p-5 md:p-6">
+      <section aria-labelledby="verify-title" className="mt-4 rounded-card border border-line bg-white p-5 md:p-6">
         <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
           <div>
             <h2 id="verify-title" className="text-[17px] font-bold text-ink">
@@ -154,7 +154,7 @@ export default async function AdminRequestMatchPage({ params, searchParams }: Pa
 
       {/* ② 모집 공고 — 의뢰: 강사잇다가 써서 기관에 확인 요청 (게시 전까지) */}
       {request.kind === "의뢰" && (!posting || (posting.writtenBy === "운영자" && posting.status !== "승인")) && (
-        <section aria-labelledby="draft-title-h" className="mt-4 rounded-card bg-white p-5 md:p-6">
+        <section aria-labelledby="draft-title-h" className="mt-4 rounded-card border border-line bg-white p-5 md:p-6">
           <h2 id="draft-title-h" className="flex flex-wrap items-center gap-2 text-[17px] font-bold text-ink">
             ② 모집 공고 쓰기
             {posting?.status === "기관 확인 중" && (
@@ -202,7 +202,7 @@ export default async function AdminRequestMatchPage({ params, searchParams }: Pa
 
       {/* ② 모집 공고 (기관이 썼거나, 게시된 공고) */}
       {posting && (request.kind !== "의뢰" || posting.writtenBy === "기관" || posting.status === "승인") && (
-        <section aria-labelledby="posting-title" className="mt-4 rounded-card bg-white p-5 md:p-6">
+        <section aria-labelledby="posting-title" className="mt-4 rounded-card border border-line bg-white p-5 md:p-6">
           <h2 id="posting-title" className="flex flex-wrap items-center gap-2 text-[17px] font-bold text-ink">
             ② 모집 공고
             <span
@@ -262,7 +262,7 @@ export default async function AdminRequestMatchPage({ params, searchParams }: Pa
       )}
 
       {/* ③ 추천 강사 */}
-      <section aria-labelledby="matches-title" className="mt-4 rounded-card bg-white p-5 md:p-6">
+      <section aria-labelledby="matches-title" className="mt-4 rounded-card border border-line bg-white p-5 md:p-6">
         <h2 id="matches-title" className="text-[17px] font-bold text-ink">
           ③ 추천 강사 <span className="nums text-brand">{matches.length}</span>명
         </h2>
@@ -331,7 +331,7 @@ export default async function AdminRequestMatchPage({ params, searchParams }: Pa
       </section>
 
       {/* ④ 강사 고르기 */}
-      <section aria-labelledby="pick-title" className="mt-4 rounded-card bg-white p-5 md:p-6">
+      <section aria-labelledby="pick-title" className="mt-4 rounded-card border border-line bg-white p-5 md:p-6">
         <h2 id="pick-title" className="text-[17px] font-bold text-ink">
           ④ 강사 고르기
         </h2>

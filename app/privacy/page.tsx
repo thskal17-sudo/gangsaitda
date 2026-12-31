@@ -21,7 +21,7 @@ export default function PrivacyPage() {
         보호하고, 관련 고충을 신속하게 처리하기 위해 다음과 같이 개인정보처리방침을 둡니다.
       </p>
 
-      <div className="mt-6 flex flex-col gap-3 rounded-card bg-white p-5 text-[15px] leading-relaxed text-ink md:p-8">
+      <div className="mt-6 flex flex-col gap-3 rounded-card border border-line bg-white p-5 text-[15px] leading-relaxed text-ink md:p-8">
         <Section n={1} title="처리하는 개인정보 항목과 목적">
           <Table
             head={["구분", "항목", "목적"]}

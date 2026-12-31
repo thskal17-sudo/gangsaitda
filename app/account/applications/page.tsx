@@ -44,7 +44,7 @@ export default async function MyApplicationsPage({ searchParams }: PageProps<"/a
     <section className="mx-auto w-full max-w-[720px]">
       <h1 className="text-[26px] font-bold leading-snug tracking-tight md:text-[30px]">내 지원 현황</h1>
 
-      <nav aria-label="내 지원 현황 보기" className="mt-4 grid grid-cols-2 gap-1 rounded-control bg-white p-1">
+      <nav aria-label="내 지원 현황 보기" className="mt-4 grid grid-cols-2 gap-1 rounded-control bg-bg p-1">
         <TabLink href="/account/applications" active={tab === "saved"} label="관심 공고" count={savedJobs?.length} />
         <TabLink href="/account/applications?tab=progress" active={tab === "progress"} label="지원·추천" count={matches?.length} />
       </nav>
@@ -65,11 +65,11 @@ export default async function MyApplicationsPage({ searchParams }: PageProps<"/a
           )}
 
           {matches === null ? (
-            <div className="mt-5 rounded-card bg-white p-6 text-center">
+            <div className="mt-5 rounded-card border border-line bg-white p-6 text-center">
               <p className="text-[15px] text-muted">지원 현황을 불러오지 못했어요. 잠시 뒤 다시 열어 주세요.</p>
             </div>
           ) : matches.length === 0 ? (
-            <div className="mt-5 rounded-card bg-white p-6 text-center">
+            <div className="mt-5 rounded-card border border-line bg-white p-6 text-center">
               <p className="text-[15px] text-muted">아직 지원하거나 추천받은 내역이 없어요.</p>
               <Link
                 href="/jobs"
@@ -109,7 +109,7 @@ function TabLink({ href, active, label, count }: { href: string; active: boolean
 function SavedTab({ jobs, today }: { jobs: SavedJob[] | null; today: string }) {
   if (jobs === null) {
     return (
-      <div className="mt-5 rounded-card bg-white p-6 text-center">
+      <div className="mt-5 rounded-card border border-line bg-white p-6 text-center">
         <p className="text-[15px] text-muted">관심 공고를 불러오지 못했어요. 잠시 뒤 다시 열어 주세요.</p>
       </div>
     );
@@ -121,7 +121,7 @@ function SavedTab({ jobs, today }: { jobs: SavedJob[] | null; today: string }) {
         기록은 강사님만 볼 수 있어요.
       </p>
       {jobs.length === 0 ? (
-        <div className="mt-5 rounded-card bg-white p-6 text-center">
+        <div className="mt-5 rounded-card border border-line bg-white p-6 text-center">
           <p className="text-[15px] text-muted">아직 담은 공고가 없어요.</p>
           <Link
             href="/jobs"
@@ -136,7 +136,7 @@ function SavedTab({ jobs, today }: { jobs: SavedJob[] | null; today: string }) {
             const daysLeft = daysBetween(today, j.deadline);
             return (
               <li key={j.jobId}>
-                <article className={`rounded-card bg-white p-5 md:p-6 ${daysLeft < 0 && !j.appliedDate ? "opacity-60" : ""}`}>
+                <article className={`rounded-card border border-line bg-white p-5 md:p-6 ${daysLeft < 0 && !j.appliedDate ? "opacity-60" : ""}`}>
                   <div className="flex items-center justify-between gap-3">
                     <p className="min-w-0 truncate text-[13px] font-medium text-muted">{j.organization}</p>
                     <DeadlineBadge daysLeft={daysLeft} />
@@ -170,7 +170,7 @@ function MatchGroup({ title, matches, empty }: { title: string; matches: MyMatch
         {title} <span className="nums text-brand">{matches.length}</span>
       </h2>
       {matches.length === 0 ? (
-        <p className="mt-3 rounded-card bg-white p-5 text-[14px] text-muted">{empty}</p>
+        <p className="mt-3 rounded-card border border-line bg-white p-5 text-[14px] text-muted">{empty}</p>
       ) : (
         <ul className="mt-3 flex flex-col gap-3">
           {matches.map((m) => (
@@ -206,7 +206,7 @@ function MatchCard({ match: m }: { match: MyMatch }) {
   const where = [m.orgName ?? m.orgType, m.region].filter(Boolean).join(" · ");
 
   return (
-    <article className={`rounded-card bg-white p-5 md:p-6 ${m.status === "불발" ? "opacity-70" : ""}`}>
+    <article className={`rounded-card border border-line bg-white p-5 md:p-6 ${m.status === "불발" ? "opacity-70" : ""}`}>
       <div className="flex flex-wrap items-center gap-2">
         <span className={`rounded-badge px-2.5 py-0.5 text-[12px] font-semibold ${MATCH_STATUS_STYLE[m.status]}`}>{label}</span>
         <span className="rounded-badge bg-bg px-2.5 py-0.5 text-[12px] font-semibold text-muted">{m.applied ? "직접 지원" : "운영자 추천"}</span>

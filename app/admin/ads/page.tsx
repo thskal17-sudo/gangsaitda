@@ -10,7 +10,7 @@ import { adImageUrl, getHomeAds, type HomeAd } from "@/lib/home-ads";
 export const metadata: Metadata = { title: "광고 관리", robots: { index: false, follow: false } };
 
 /**
- * 관리자 · 광고 관리. 홈 화면 '강사 경력에 더하는 교육과정' 카드 3개를 코드 수정 없이 넣고 바꾼다.
+ * 관리자 · 광고 관리. 홈 화면 '강사잇다 레터'(예전 이름 '강사 경력에 더하는 교육과정') 카드 3개를 코드 수정 없이 넣고 바꾼다.
  * 과정 이름이 비어 있는 칸은 홈에서 '교육 광고 모집합니다' 자리로 보인다.
  */
 export default async function AdminAdsPage() {
@@ -24,7 +24,7 @@ export default async function AdminAdsPage() {
     <AdminShell active="ads">
       <h1 className="text-[26px] font-bold leading-snug tracking-tight md:text-[30px]">광고 관리</h1>
       <p className="mt-1 text-sm text-muted">
-        홈 화면 &lsquo;강사 경력에 더하는 교육과정&rsquo; 카드 3개예요. 저장하면{" "}
+        홈 화면 &lsquo;강사잇다 레터&rsquo; 카드 3개예요. 저장하면{" "}
         <Link href="/" className="font-semibold text-brand hover:underline">
           홈 화면
         </Link>
@@ -34,7 +34,7 @@ export default async function AdminAdsPage() {
       {ads ? (
         <div className="mt-5 flex flex-col gap-4">
           {ads.map((ad) => (
-            <section key={ad.slot} className="rounded-card bg-white p-5 md:p-6">
+            <section key={ad.slot} className="rounded-card border border-line bg-white p-5 md:p-6">
               <div className="mb-4 flex items-center justify-between gap-2">
                 <h2 className="text-[18px] font-bold tracking-tight">{ad.slot}번 칸</h2>
                 <SlotState ad={ad} today={today} />
@@ -44,7 +44,7 @@ export default async function AdminAdsPage() {
           ))}
         </div>
       ) : (
-        <div className="mt-5 rounded-card bg-white p-5 md:p-6">
+        <div className="mt-5 rounded-card border border-line bg-white p-5 md:p-6">
           <h2 className="text-[18px] font-bold tracking-tight">광고 칸을 아직 고칠 수 없어요</h2>
           <p className="mt-2 text-[15px] leading-relaxed text-muted">
             Supabase 관리 화면 → SQL Editor 에 <code className="rounded bg-bg px-1.5 py-0.5 text-ink">supabase/home-ads.sql</code> 내용을
