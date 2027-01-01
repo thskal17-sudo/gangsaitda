@@ -1,12 +1,12 @@
 "use server";
 
 import { refresh } from "next/cache";
-import { getCurrentMember, getMemberType } from "@/lib/member";
+import { canSaveJobs, getCurrentMember } from "@/lib/member";
 import { createClient } from "@/lib/supabase/server";
 
 /*
  * 강사 회원 · 관심 공고 담기/빼기, '지원했어요' 표시/취소 (supabase/saved-jobs.sql).
- * 표의 규칙이 '본인 줄만, 담기는 강사 회원만'을 한 번 더 확인한다.
+ * 표의 규칙이 '본인 줄만, 담기는 강사 회원·관리자만'을 한 번 더 확인한다 (supabase/saved-jobs-admin.sql).
  */
 
 type Result = { ok: true } | { error: string };
@@ -15,7 +15,7 @@ const ID = /^\d{1,15}$/;
 async function check(jobId: string): Promise<Result | null> {
   if (!ID.test(jobId)) return { error: "다시 시도해 주세요." };
   if (!(await getCurrentMember())) return { error: "로그인이 풀렸습니다. 다시 로그인해 주세요." };
-  if ((await getMemberType()) === "기관") return { error: "강사 회원만 공고를 담을 수 있어요." };
+  if (!(await canSaveJobs())) return { error: "강사 회원만 공고를 담을 수 있어요." };
   return null;
 }
 

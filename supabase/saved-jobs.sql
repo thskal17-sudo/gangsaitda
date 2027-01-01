@@ -3,7 +3,7 @@
 -- 여러 번 실행해도 괜찮습니다.
 --
 -- - 한 줄 = "누가, 어떤 공고를, 언제 담았고, 언제 지원했다고 표시했는지". 본인만 읽고 쓴다 (운영자·기관에도 안 보임).
--- - 강사 회원만 담을 수 있다 (기관 회원은 화면에 버튼이 없고, 여기서도 한 번 더 막는다).
+-- - 강사 회원과 관리자만 담을 수 있다 (기관 회원은 화면에 버튼이 없고, 여기서도 한 번 더 막는다).
 -- - 공고가 지워지거나 회원이 탈퇴하면 함께 지워진다.
 
 create table if not exists public.saved_jobs (
@@ -29,7 +29,8 @@ drop policy if exists "강사 회원은 관심 공고를 담는다" on public.sa
 create policy "강사 회원은 관심 공고를 담는다"
   on public.saved_jobs for insert to authenticated
   with check (member_id = (select auth.uid())
-              and exists (select 1 from public.members m where m.id = (select auth.uid()) and m.member_type = '강사'));
+              and (exists (select 1 from public.members m where m.id = (select auth.uid()) and m.member_type = '강사')
+                   or (select public.is_admin())));  -- 관리자도 (saved-jobs-admin.sql)
 
 drop policy if exists "회원은 지원했어요 표시를 바꾼다" on public.saved_jobs;
 create policy "회원은 지원했어요 표시를 바꾼다"

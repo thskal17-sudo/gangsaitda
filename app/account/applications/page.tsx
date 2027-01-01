@@ -7,7 +7,7 @@ import MemberTypeNotice from "@/components/member-type-notice";
 import SavedJobActions from "@/components/saved-job-actions";
 import { daysBetween, formatKoreanDate, todayInSeoul } from "@/lib/date";
 import { MATCH_STATUS_STYLE, type MatchStatus } from "@/lib/match-status";
-import { getCurrentMember, getMemberType } from "@/lib/member";
+import { getCurrentMember, getMemberType, isAdminMember } from "@/lib/member";
 import { type MyMatch, getMyMatches, isFinished } from "@/lib/my-matches";
 import { getMyProfile } from "@/lib/profile";
 import { type SavedJob, getMySavedJobs } from "@/lib/saved-jobs";
@@ -24,7 +24,8 @@ export default async function MyApplicationsPage({ searchParams }: PageProps<"/a
   const tab = (await searchParams).tab === "progress" ? "progress" : "saved";
   const member = await getCurrentMember();
   if (!member) redirect("/login?next=/account/applications");
-  if ((await getMemberType()) === "기관") {
+  // 기관 회원은 강사 전용 안내. 관리자는 회원 종류와 상관없이 강사 화면을 볼 수 있다
+  if ((await getMemberType()) === "기관" && !(await isAdminMember())) {
     return (
       <section className="mx-auto w-full max-w-[720px]">
         <h1 className="text-[26px] font-bold leading-snug tracking-tight md:text-[30px]">내 지원 현황</h1>
