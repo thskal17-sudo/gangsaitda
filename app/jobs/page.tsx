@@ -8,7 +8,7 @@ import RegionTabs from "@/components/region-tabs";
 import { todayInSeoul } from "@/lib/date";
 import { matchesQuery, parseQueryParam, queryWords } from "@/lib/job-search";
 import { type Job, type JobTitle, getOpenJobTitles, getOpenJobs, getTodayJobTitles } from "@/lib/jobs";
-import { getCurrentMember, getMemberType } from "@/lib/member";
+import { canSaveJobs, getCurrentMember } from "@/lib/member";
 import { getMySavedJobIds } from "@/lib/saved-jobs";
 import { countByRegion, parseRegionParam, regionGroupOfJob } from "@/lib/regions";
 
@@ -35,9 +35,8 @@ export default async function JobsPage({ searchParams }: PageProps<"/jobs">) {
   // 회원은 기관·지역·마감일까지, 비회원은 제목만 받는다.
   const member = await getCurrentMember();
   let jobs: (Job | JobTitle)[] = member ? await getOpenJobs(today) : await getOpenJobTitles(today);
-  // 관심 공고 별: 강사 회원은 담은 공고 표시, 비회원은 누르면 로그인, 기관 회원은 별 없음
-  const memberType = member ? await getMemberType() : null;
-  const savedIds = member && memberType !== "기관" ? await getMySavedJobIds() : null;
+  // 관심 공고 별: 강사 회원·관리자는 담은 공고 표시, 비회원은 누르면 로그인, 기관 회원은 별 없음
+  const savedIds = member && (await canSaveJobs()) ? await getMySavedJobIds() : null;
 
   if (onlyToday) {
     const todayIds = new Set((await getTodayJobTitles(today)).map((job) => job.id));

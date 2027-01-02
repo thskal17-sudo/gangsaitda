@@ -7,7 +7,7 @@ import { AD_INQUIRY_HREF, type Course } from "@/lib/courses";
 import { daysBetween, formatKoreanDate, todayInSeoul } from "@/lib/date";
 import { homeCourses } from "@/lib/home-ads";
 import { getOpenJobTitles, getOpenJobs, getTodayDeadlineCount, type Job, type JobTitle } from "@/lib/jobs";
-import { getCurrentMember, getMemberType } from "@/lib/member";
+import { canSaveJobs, getCurrentMember, getMemberType } from "@/lib/member";
 import { countByRegion, parseRegionParam, regionGroupOfJob } from "@/lib/regions";
 import { type SavedJob, getMySavedJobs } from "@/lib/saved-jobs";
 import AutoScrollRow from "@/components/auto-scroll-row";
@@ -37,7 +37,7 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
   const regionJobs = region ? openJobs.filter((job) => regionGroupOfJob(job) === region) : openJobs;
   const homeJobs = regionJobs.slice(0, HOME_JOB_COUNT);
   // 강사 회원: 담아 둔 관심 공고 중 3일 안에 마감되고 아직 '지원했어요'를 안 누른 것 (알림 대신 홈에서 챙겨 줌)
-  const savedJobs = member && memberType !== "기관" ? ((await getMySavedJobs(today)) ?? []) : null;
+  const savedJobs = member && (await canSaveJobs()) ? ((await getMySavedJobs(today)) ?? []) : null;
   const urgentSaved = (savedJobs ?? []).filter((j) => {
     const left = daysBetween(today, j.deadline);
     return left >= 0 && left <= URGENT_DAYS && !j.appliedDate;
